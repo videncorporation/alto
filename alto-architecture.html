@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Load Test Orchestrator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f9fafb;
+    --surface: #ffffff;
+    --surface2: #f3f4f6;
+    --border: #e5e7eb;
+    --text: #111827;
+    --text2: #374151;
+    --text3: #6b7280;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --accent-border: #bfdbfe;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --ok: #059669;
+    --ok-soft: #ecfdf5;
+    --crit: #dc2626;
+    --crit-soft: #fef2f2;
+    --gor: #0891b2;
+    --gor-soft: #ecfeff;
+    --gor-border: #a5f3fc;
+    --code-bg: #1e293b;
+    --code-text: #e2e8f0;
+    --font-body: 'Inter', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f172a; --surface: #1e293b; --surface2: #293548; --border: #334155;
+      --text: #f1f5f9; --text2: #cbd5e1; --text3: #94a3b8;
+      --accent: #3b82f6; --accent-soft: #172554; --accent-border: #1d4ed8;
+      --warn: #fbbf24; --warn-soft: #1c1500; --ok: #34d399; --ok-soft: #022c22;
+      --crit: #f87171; --crit-soft: #2d0a0a;
+      --gor: #22d3ee; --gor-soft: #0a2730; --gor-border: #0e7490;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f172a; --surface: #1e293b; --surface2: #293548; --border: #334155;
+    --text: #f1f5f9; --text2: #cbd5e1; --text3: #94a3b8;
+    --accent: #3b82f6; --accent-soft: #172554; --accent-border: #1d4ed8;
+    --warn: #fbbf24; --warn-soft: #1c1500; --ok: #34d399; --ok-soft: #022c22;
+    --crit: #f87171; --crit-soft: #2d0a0a;
+    --gor: #22d3ee; --gor-soft: #0a2730; --gor-border: #0e7490;
+    color-scheme: dark;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-body); background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.65; }
+  .page { max-width: 960px; margin: 0 auto; padding: 48px 24px 80px; }
+  .doc-header { border-bottom: 1px solid var(--border); padding-bottom: 28px; margin-bottom: 40px; }
+  .doc-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  h1 { font-size: 2rem; font-weight: 700; line-height: 1.2; text-wrap: balance; color: var(--text); margin-bottom: 10px; }
+  .doc-meta { font-size: 13px; color: var(--text3); display: flex; flex-wrap: wrap; gap: 20px; }
+  .toc { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin-bottom: 44px; }
+  .toc-title { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); margin-bottom: 12px; }
+  .toc ol { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 24px; }
+  .toc a { color: var(--accent); text-decoration: none; font-size: 13.5px; }
+  .toc a:hover { text-decoration: underline; }
+  section { margin-bottom: 52px; }
+  h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--border); color: var(--text); text-wrap: balance; display: flex; align-items: center; gap: 10px; }
+  h2 .num { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  h3 { font-size: 1rem; font-weight: 600; margin: 24px 0 10px; color: var(--text); }
+  p { color: var(--text2); margin-bottom: 12px; }
+  .arch-diagram { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px 20px; margin: 24px 0; overflow-x: auto; }
+  .component-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin: 20px 0; }
+  .component-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+  .component-card .c-icon { font-size: 22px; margin-bottom: 8px; display: block; }
+  .component-card .c-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .component-card .c-tech { font-size: 11px; font-family: var(--font-mono); background: var(--surface2); color: var(--accent); padding: 2px 7px; border-radius: 4px; display: inline-block; margin-bottom: 8px; }
+  .component-card .c-tech.gor { background: var(--gor-soft); color: var(--gor); }
+  .component-card p { font-size: 13px; color: var(--text3); margin: 0; }
+  .sprint-row { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; margin-bottom: 10px; }
+  .sprint-row-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+  .sprint-label { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .sprint-badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+  .sprint-tasks { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 20px; }
+  .sprint-tasks li { font-size: 13px; color: var(--text2); display: flex; align-items: flex-start; gap: 6px; }
+  .sprint-tasks li::before { content: '→'; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+  .teams-convo { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 20px 0; }
+  .teams-convo .convo-title { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .msg { display: flex; gap: 10px; margin-bottom: 14px; }
+  .msg-avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+  .msg-avatar.sre { background: #2563eb22; color: var(--accent); }
+  .msg-avatar.ai { background: #05966922; color: var(--ok); }
+  .msg-bubble { background: var(--surface2); border-radius: 10px; padding: 10px 14px; max-width: 580px; font-size: 13.5px; color: var(--text2); }
+  .msg-bubble .sender { font-size: 11px; font-weight: 600; color: var(--text3); margin-bottom: 4px; }
+  .msg-bubble.ai-msg { background: var(--accent-soft); border: 1px solid var(--accent-border); }
+  .msg-bubble.gor-msg { background: var(--gor-soft); border: 1px solid var(--gor-border); }
+  .msg-bubble.anomaly { background: var(--warn-soft); border: 1px solid #fcd34d; }
+  .msg-bubble code { font-family: var(--font-mono); font-size: 12px; background: var(--surface2); padding: 1px 4px; border-radius: 3px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; margin-right: 4px; }
+  .tag-ok { background: var(--ok-soft); color: var(--ok); }
+  .tag-warn { background: var(--warn-soft); color: var(--warn); }
+  .tag-info { background: var(--accent-soft); color: var(--accent); }
+  .tag-gor { background: var(--gor-soft); color: var(--gor); }
+  .api-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 16px 0; }
+  .api-table th { background: var(--surface2); text-align: left; padding: 8px 12px; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--text3); border-bottom: 1px solid var(--border); }
+  .api-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: top; }
+  .api-table tr:last-child td { border-bottom: none; }
+  .api-table code { font-family: var(--font-mono); font-size: 12px; background: var(--surface2); padding: 1px 5px; border-radius: 4px; color: var(--accent); }
+  .api-method { font-family: var(--font-mono); font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; display: inline-block; }
+  .get { background: #d1fae5; color: #065f46; }
+  .post { background: #dbeafe; color: #1e40af; }
+  .checklist { list-style: none; margin: 16px 0; }
+  .checklist li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; color: var(--text2); }
+  .checklist li:last-child { border-bottom: none; }
+  .check-box { width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 4px; flex-shrink: 0; margin-top: 2px; }
+  .checklist .owner { font-size: 11px; font-family: var(--font-mono); background: var(--surface2); color: var(--text3); padding: 1px 6px; border-radius: 4px; margin-left: auto; white-space: nowrap; }
+  .infobox { border-radius: 8px; padding: 14px 16px; margin: 16px 0; font-size: 13.5px; display: flex; gap: 10px; align-items: flex-start; }
+  .infobox.warn { background: var(--warn-soft); border: 1px solid #fcd34d; color: var(--text2); }
+  .infobox.info { background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--text2); }
+  .infobox.gor { background: var(--gor-soft); border: 1px solid var(--gor-border); color: var(--text2); }
+  .infobox .icon { flex-shrink: 0; font-size: 16px; }
+  .lifecycle-row { display: flex; align-items: center; gap: 0; margin: 20px 0; flex-wrap: wrap; }
+  .lifecycle-step { background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 12.5px; font-weight: 600; color: var(--text2); text-align: center; min-width: 110px; }
+  .lifecycle-step.grid { background: var(--warn-soft); border-color: #fcd34d; color: var(--warn); }
+  .lifecycle-step.run { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .lifecycle-step.gor { background: var(--gor-soft); border-color: var(--gor-border); color: var(--gor); }
+  .lifecycle-arrow { color: var(--text3); font-size: 18px; padding: 0 6px; }
+  @media (max-width: 600px) {
+    .page { padding: 24px 16px 60px; } h1 { font-size: 1.5rem; }
+    .component-grid, .sprint-tasks, .toc ol { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="doc-header">
+    <div class="doc-eyebrow">Architecture &amp; Implementation Plan</div>
+    <h1>AI Load Test Orchestrator (ALTO)</h1>
+    <div class="doc-meta">
+      <span>📅 December 2026</span>
+      <span>🎯 1-Month Prototype</span>
+      <span>👥 Resiliency Team · SRE Team</span>
+      <span>🔧 Akamai CloudTest · GoReplay · Datadog · Teams · Jira · Confluence</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <div class="toc-title">Contents</div>
+    <ol>
+      <li><a href="#overview">1. System Overview</a></li>
+      <li><a href="#architecture">2. Architecture</a></li>
+      <li><a href="#lifecycle">3. Grid &amp; Traffic Lifecycle</a></li>
+      <li><a href="#components">4. Components</a></li>
+      <li><a href="#sre-flow">5. SRE Interaction Flow</a></li>
+      <li><a href="#api-surface">6. API Surface</a></li>
+      <li><a href="#plan">7. 4-Week Sprint Plan</a></li>
+      <li><a href="#access">8. Access &amp; Credential Checklist</a></li>
+      <li><a href="#risks">9. Risks &amp; Open Decisions</a></li>
+    </ol>
+  </nav>
+
+  <section id="overview">
+    <h2><span class="num">1</span>System Overview</h2>
+    <p>ALTO (AI Load Test Orchestrator) replaces the manual coordination between SDETs and the SRE team during weekly production load tests. An SRE types a natural-language instruction into Microsoft Teams; the AI parses the parameters, provisions CloudTest grids, executes the test composition (or routes to GoReplay for traffic replay/mirroring), monitors Datadog metrics in real time, surfaces anomalies as Teams messages, and delivers a final Confluence report with auto-filed Jira defects — all without an engineer running commands.</p>
+    <div class="infobox info">
+      <span class="icon">ℹ️</span>
+      <span><strong>Scope of automation:</strong> Grid provisioning → smoke ramp-up → SRE parameter intake → full composition execution → real-time Datadog anomaly watch → test teardown → grid deprovisioning → Confluence report + Jira defect tickets. SREs retain full stop/abort control at every phase via Teams.</span>
+    </div>
+    <div class="infobox gor">
+      <span class="icon">🔄</span>
+      <span><strong>GoReplay path:</strong> When engineers need traffic replay, mirroring, or capture, ALTO routes the instruction to GoReplay instead of CloudTest. Both paths share the same Datadog monitoring, Jira defect filing, and Confluence reporting pipeline. All GoReplay triggers require explicit SRE YES confirmation in Teams — same safety rule as CloudTest.</span>
+    </div>
+    <h3>What stays manual (for now)</h3>
+    <p>CloudTest API credentials must be provisioned by the Akamai account team (Week 1 blocker). Datadog anomaly thresholds need a one-time calibration session with the SRE team. GoReplay's HTTP management API paths must be verified against the installed version with the Akamai TAM.</p>
+  </section>
+
+  <section id="architecture">
+    <h2><span class="num">2</span>Architecture</h2>
+    <div class="arch-diagram">
+      <svg viewBox="0 0 880 500" width="100%" font-family="Inter, system-ui, sans-serif" font-size="12">
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#6b7280"/></marker>
+          <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#3b82f6"/></marker>
+          <marker id="arr-cyan" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#0891b2"/></marker>
+        </defs>
+
+        <!-- SRE Team -->
+        <rect x="20" y="200" width="120" height="60" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+        <text x="80" y="225" text-anchor="middle" font-weight="600" fill="#1e40af">SRE Team</text>
+        <text x="80" y="242" text-anchor="middle" fill="#3b82f6" font-size="11">Microsoft Teams</text>
+        <text x="80" y="257" text-anchor="middle" fill="#6b7280" font-size="10">natural language</text>
+
+        <!-- Teams Bot -->
+        <rect x="195" y="185" width="130" height="90" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+        <text x="260" y="213" text-anchor="middle" font-weight="600" fill="#166534">Teams Bot</text>
+        <text x="260" y="230" text-anchor="middle" fill="#16a34a" font-size="11">Azure Bot Service</text>
+        <text x="260" y="247" text-anchor="middle" fill="#6b7280" font-size="10">parse · confirm · alert</text>
+        <text x="260" y="262" text-anchor="middle" fill="#6b7280" font-size="10">NLU routing</text>
+
+        <!-- AI Orchestrator -->
+        <rect x="375" y="160" width="155" height="160" rx="10" fill="#1e3a8a" stroke="#3b82f6" stroke-width="2"/>
+        <text x="452" y="192" text-anchor="middle" font-weight="700" fill="#fff" font-size="14">AI Orchestrator</text>
+        <text x="452" y="210" text-anchor="middle" fill="#93c5fd" font-size="11">Python 3.11 + Claude API</text>
+        <line x1="390" y1="220" x2="525" y2="220" stroke="#3b82f6" stroke-width="0.5" stroke-dasharray="4,2"/>
+        <text x="452" y="237" text-anchor="middle" fill="#bfdbfe" font-size="10">state machine · scheduler</text>
+        <text x="452" y="253" text-anchor="middle" fill="#bfdbfe" font-size="10">NLU routing (GoReplay / CT)</text>
+        <text x="452" y="269" text-anchor="middle" fill="#bfdbfe" font-size="10">anomaly reasoning</text>
+        <text x="452" y="285" text-anchor="middle" fill="#bfdbfe" font-size="10">grid lifecycle management</text>
+        <text x="452" y="301" text-anchor="middle" fill="#bfdbfe" font-size="10">report generation</text>
+
+        <!-- CloudTest -->
+        <rect x="590" y="30" width="140" height="80" rx="8" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+        <text x="660" y="58" text-anchor="middle" font-weight="600" fill="#9a3412">Akamai CloudTest</text>
+        <text x="660" y="75" text-anchor="middle" fill="#ea580c" font-size="11">REST API</text>
+        <text x="660" y="90" text-anchor="middle" fill="#6b7280" font-size="10">grid provision/deprovision</text>
+        <text x="660" y="104" text-anchor="middle" fill="#6b7280" font-size="10">trigger · poll · results</text>
+
+        <!-- GoReplay -->
+        <rect x="590" y="140" width="140" height="90" rx="8" fill="#ecfeff" stroke="#a5f3fc" stroke-width="1.5"/>
+        <text x="660" y="168" text-anchor="middle" font-weight="600" fill="#0e7490">GoReplay</text>
+        <text x="660" y="185" text-anchor="middle" fill="#0891b2" font-size="11">HTTP mgmt API</text>
+        <text x="660" y="202" text-anchor="middle" fill="#6b7280" font-size="10">CAPTURE · REPLAY · MIRROR</text>
+        <text x="660" y="218" text-anchor="middle" fill="#6b7280" font-size="10">traffic replay / shadow</text>
+
+        <!-- Datadog -->
+        <rect x="590" y="260" width="140" height="70" rx="8" fill="#fdf4ff" stroke="#e9d5ff" stroke-width="1.5"/>
+        <text x="660" y="288" text-anchor="middle" font-weight="600" fill="#6b21a8">Datadog</text>
+        <text x="660" y="305" text-anchor="middle" fill="#9333ea" font-size="11">Metrics API</text>
+        <text x="660" y="320" text-anchor="middle" fill="#6b7280" font-size="10">60s poll · anomaly watch</text>
+
+        <!-- Jira -->
+        <rect x="590" y="358" width="140" height="58" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+        <text x="660" y="385" text-anchor="middle" font-weight="600" fill="#1e40af">Jira Cloud</text>
+        <text x="660" y="402" text-anchor="middle" fill="#3b82f6" font-size="11">REST API · auto-defects</text>
+
+        <!-- Confluence -->
+        <rect x="590" y="434" width="140" height="58" rx="8" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+        <text x="660" y="461" text-anchor="middle" font-weight="600" fill="#166534">Confluence Cloud</text>
+        <text x="660" y="478" text-anchor="middle" fill="#16a34a" font-size="11">REST API · test reports</text>
+
+        <!-- SRE → Bot -->
+        <line x1="140" y1="230" x2="193" y2="230" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arr)"/>
+        <text x="167" y="223" text-anchor="middle" fill="#9ca3af" font-size="10">msg</text>
+
+        <!-- Bot → Orchestrator -->
+        <line x1="325" y1="230" x2="373" y2="230" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arr)"/>
+        <text x="349" y="223" text-anchor="middle" fill="#9ca3af" font-size="10">params</text>
+
+        <!-- Orchestrator → CloudTest -->
+        <line x1="530" y1="195" x2="588" y2="85" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+        <!-- Orchestrator → GoReplay -->
+        <line x1="530" y1="215" x2="588" y2="185" stroke="#0891b2" stroke-width="1.5" stroke-dasharray="6,3" marker-end="url(#arr-cyan)"/>
+        <text x="558" y="195" text-anchor="middle" fill="#0891b2" font-size="9.5">alt path</text>
+
+        <!-- Orchestrator → Datadog -->
+        <line x1="530" y1="260" x2="588" y2="290" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+        <!-- Orchestrator → Jira -->
+        <line x1="530" y1="290" x2="588" y2="380" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+        <!-- Orchestrator → Confluence -->
+        <line x1="530" y1="310" x2="588" y2="455" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+        <!-- Bot feedback arc -->
+        <path d="M 260 185 Q 260 120 452 155" stroke="#6b7280" stroke-width="1" stroke-dasharray="5,3" fill="none" marker-end="url(#arr)"/>
+        <text x="338" y="118" text-anchor="middle" fill="#9ca3af" font-size="10">status · alerts · report</text>
+
+        <!-- Legend -->
+        <rect x="20" y="430" width="340" height="62" rx="6" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+        <text x="34" y="450" fill="#6b7280" font-size="10" font-weight="600">LEGEND</text>
+        <line x1="34" y1="462" x2="70" y2="462" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="76" y="466" fill="#374151" font-size="10">CloudTest path (default)</text>
+        <line x1="34" y1="478" x2="70" y2="478" stroke="#0891b2" stroke-width="1.5" stroke-dasharray="6,3"/>
+        <text x="76" y="482" fill="#374151" font-size="10">GoReplay path (traffic replay / mirror)</text>
+        <line x1="200" y1="462" x2="236" y2="462" stroke="#6b7280" stroke-width="1" stroke-dasharray="5,3"/>
+        <text x="242" y="466" fill="#374151" font-size="10">status / feedback</text>
+      </svg>
+    </div>
+    <p style="font-size:12.5px;color:var(--text3);text-align:center;margin-top:-8px;">Data flows left to right. SRE sends one message; ALTO orchestrates all downstream actions. GoReplay is an alternative traffic source routed by NLU.</p>
+  </section>
+
+  <section id="lifecycle">
+    <h2><span class="num">3</span>Grid &amp; Traffic Lifecycle</h2>
+    <p>ALTO manages the full grid lifecycle around every CloudTest run. For GoReplay sessions, no grid is needed — ALTO registers and monitors the already-running GoReplay process via its HTTP management API.</p>
+
+    <h3>CloudTest grid lifecycle (every run)</h3>
+    <div class="lifecycle-row">
+      <div class="lifecycle-step grid">1. Provision Grid<br><small style="font-weight:400;font-size:11px">POST /grids · region, nodes</small></div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-step grid">2. Wait READY<br><small style="font-weight:400;font-size:11px">poll every 15s · 15 min max</small></div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-step run">3. Smoke (50 VUs)<br><small style="font-weight:400;font-size:11px">verify baseline OK</small></div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-step run">4. Full Run<br><small style="font-weight:400;font-size:11px">ramp → hold → results</small></div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-step grid">5. Deprovision Grid<br><small style="font-weight:400;font-size:11px">DELETE /grids/{id}</small></div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-step grid">6. Wait STOPPED<br><small style="font-weight:400;font-size:11px">poll every 15s · 10 min max</small></div>
+    </div>
+    <div class="infobox warn" style="margin-top:16px;">
+      <span class="icon">⚠️</span>
+      <span><strong>Grid safety:</strong> Grid deprovisioning always runs — even when the test is aborted or a Datadog anomaly triggers an early stop. ALTO will not leave grids running unattended. If deprovisioning fails, Teams is notified immediately so the SRE can manually stop it.</span>
+    </div>
+
+    <h3>GoReplay session lifecycle</h3>
+    <div class="lifecycle-row">
+      <div class="lifecycle-step gor">1. SRE Confirms<br><small style="font-weight:400;font-size:11px">YES in Teams required</small></div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-step gor">2. Register Session<br><small style="font-weight:400;font-size:11px">GoReplay already running</small></div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-step gor">3. Wait RUNNING<br><small style="font-weight:400;font-size:11px">GET /api/v1/status</small></div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-step gor">4. Monitor Loop<br><small style="font-weight:400;font-size:11px">Datadog + GoReplay stats</small></div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-step gor">5. Stop / Complete<br><small style="font-weight:400;font-size:11px">POST /api/v1/stop</small></div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-step run">6. Report<br><small style="font-weight:400;font-size:11px">Confluence + Jira</small></div>
+    </div>
+    <div class="infobox gor" style="margin-top:16px;">
+      <span class="icon">🔄</span>
+      <span><strong>GoReplay modes:</strong> <strong>REPLAY</strong> — play a <code>.gor</code> file against a target host at configurable speed (e.g. 2×). <strong>MIRROR</strong> — forward live production traffic to a shadow/staging host in real time. <strong>CAPTURE</strong> — record live traffic on a port to a <code>.gor</code> file for later replay. The NLU parser extracts the mode from the SRE instruction automatically.</span>
+    </div>
+  </section>
+
+  <section id="components">
+    <h2><span class="num">4</span>Components</h2>
+    <div class="component-grid">
+      <div class="component-card"><span class="c-icon">🤖</span><div class="c-name">AI Orchestrator</div><span class="c-tech">Python 3.11 + Claude API</span><p>Central state machine driving the test lifecycle. Routes instructions to CloudTest or GoReplay based on NLU. Claude claude-sonnet-4-6 handles parameter extraction and anomaly reasoning in natural language.</p></div>
+      <div class="component-card"><span class="c-icon">💬</span><div class="c-name">Teams Bot</div><span class="c-tech">Azure Bot Service v4</span><p>Webhook-based bot in a dedicated Teams channel. Receives SRE messages, posts structured status cards, sends anomaly alerts, and delivers the final report link. All traffic triggers require explicit SRE confirmation here.</p></div>
+      <div class="component-card"><span class="c-icon">⚡</span><div class="c-name">CloudTest Adapter</div><span class="c-tech">Akamai CloudTest REST API</span><p>Handles grid provisioning (PROVISIONING→READY) and deprovisioning (STOPPING→STOPPED) around every run. Wraps composition listing, run creation, status polling, and result extraction.</p></div>
+      <div class="component-card"><span class="c-icon">🔄</span><div class="c-name">GoReplay Adapter</div><span class="c-tech" style="background:var(--gor-soft);color:var(--gor);">GoReplay HTTP mgmt API</span><p>Controls a running GoReplay process via its built-in HTTP server (<code>--http-server</code>). Supports CAPTURE, REPLAY, and MIRROR modes. The NLU parser extracts mode, speed, duration, and target host from SRE instructions.</p></div>
+      <div class="component-card"><span class="c-icon">📊</span><div class="c-name">Datadog Monitor</div><span class="c-tech">Datadog API v1/v2</span><p>Polls key metrics every 60 seconds during all sessions (CloudTest AND GoReplay). Creates a scoped monitor at session start, queries it for breaches, and tears it down at session end. Attaches metric snapshots to Jira defects.</p></div>
+      <div class="component-card"><span class="c-icon">🐛</span><div class="c-name">Jira Defect Writer</div><span class="c-tech">Atlassian Cloud REST v3</span><p>Auto-creates defect issues when anomalies breach SLO thresholds. Attaches the Datadog metric chart, the CloudTest run ID or GoReplay session ID, timestamps, and a Claude-generated impact summary.</p></div>
+      <div class="component-card"><span class="c-icon">📄</span><div class="c-name">Confluence Reporter</div><span class="c-tech">Atlassian Cloud v2</span><p>Publishes a structured test-run page under a configured parent. Sections: executive summary, test parameters (VUs for CT, speed/mode for GoReplay), Datadog metric tables, anomaly log, defect index, and next-run recommendations.</p></div>
+    </div>
+  </section>
+
+  <section id="sre-flow">
+    <h2><span class="num">5</span>SRE Interaction Flow</h2>
+    <p>Two example conversations: a full CloudTest run with grid lifecycle, and a GoReplay mirror session. All SRE input is natural language; ALTO confirms parameters before executing.</p>
+
+    <h3>CloudTest run with grid provisioning</h3>
+    <div class="teams-convo">
+      <div class="convo-title">📱 Microsoft Teams — #load-test-orchestrator</div>
+      <div class="msg"><div class="msg-avatar sre">SR</div><div class="msg-bubble"><div class="sender">SRE Engineer · 09:02</div>Run checkout flow with 500 VUs, ramp over 10 min, hold 30 min, US-East prod</div></div>
+      <div class="msg"><div class="msg-avatar ai">AI</div><div class="msg-bubble ai-msg"><div class="sender">ALTO · 09:02</div><strong>Confirming test parameters:</strong><br>🎯 Composition: <code>checkout-flow-v3</code><br>👥 Virtual users: 500 (ramp 50/min over 10 min)<br>⏱ Hold duration: 30 min<br>🌍 Region: us-east-1 (prod)<br><br>Reply <strong>YES</strong> to confirm, <strong>abort</strong> at any time to stop.</div></div>
+      <div class="msg"><div class="msg-avatar sre">SR</div><div class="msg-bubble"><div class="sender">SRE Engineer · 09:03</div>yes</div></div>
+      <div class="msg"><div class="msg-avatar ai">AI</div><div class="msg-bubble ai-msg"><div class="sender">ALTO · 09:03</div><span class="tag tag-info">GRID</span> Provisioning 10 × c5.2xlarge nodes in us-east-1. Waiting for READY state…</div></div>
+      <div class="msg"><div class="msg-avatar ai">AI</div><div class="msg-bubble ai-msg"><div class="sender">ALTO · 09:05</div><span class="tag tag-ok">GRID READY</span> Nodes healthy. Starting smoke ramp to 50 VUs…</div></div>
+      <div class="msg"><div class="msg-avatar ai">AI</div><div class="msg-bubble ai-msg"><div class="sender">ALTO · 09:08</div><span class="tag tag-ok">SMOKE ✓</span> 50 VUs injected, baseline metrics nominal. Starting full ramp to 500 VUs.</div></div>
+      <div class="msg"><div class="msg-avatar ai">AI</div><div class="msg-bubble anomaly"><div class="sender">ALTO · 09:34 · ⚠️ ANOMALY</div><strong>p99 latency spike detected</strong><br>Current: <strong>1,840ms</strong> · Threshold: 1,000ms · Duration: 3 min<br>Correlated: DB connection pool exhaustion on <code>checkout-svc-us-east</code><br>Error rate now 2.4%. Continue test or abort?</div></div>
+      <div class="msg"><div class="msg-avatar sre">SR</div><div class="msg-bubble"><div class="sender">SRE Engineer · 09:35</div>Continue and log it</div></div>
+      <div class="msg"><div class="msg-avatar ai">AI</div><div class="msg-bubble ai-msg"><div class="sender">ALTO · 09:48</div><span class="tag tag-ok">COMPLETE</span> Test finished. Deprovisioning grid…<br><br>📄 Report: <strong>confluence.company.com/…/checkout-flow-2026-12-06</strong><br>🐛 Defect filed: <strong>PERF-2847</strong> — p99 latency / DB pool exhaustion<br>🔧 Grid stopped. 2 anomalies logged · Avg throughput: 2,710 req/min</div></div>
+    </div>
+
+    <h3>GoReplay mirror session</h3>
+    <div class="teams-convo">
+      <div class="convo-title">📱 Microsoft Teams — #load-test-orchestrator</div>
+      <div class="msg"><div class="msg-avatar sre">SR</div><div class="msg-bubble"><div class="sender">SRE Engineer · 14:10</div>Mirror production traffic to http://staging.internal for 30 minutes</div></div>
+      <div class="msg"><div class="msg-avatar ai">AI</div><div class="msg-bubble gor-msg"><div class="sender">ALTO · 14:10</div><strong>GoReplay mirror session:</strong><br>🔄 Mode: <code>MIRROR</code> (live traffic → staging)<br>🎯 Target: <code>http://staging.internal</code><br>⏱ Duration: 30 minutes<br>⚡ Speed: 1.0× (real-time)<br><br>Reply <strong>YES</strong> to confirm. This will forward live production traffic — SRE confirmation required.</div></div>
+      <div class="msg"><div class="msg-avatar sre">SR</div><div class="msg-bubble"><div class="sender">SRE Engineer · 14:11</div>yes</div></div>
+      <div class="msg"><div class="msg-avatar ai">AI</div><div class="msg-bubble gor-msg"><div class="sender">ALTO · 14:11</div><span class="tag tag-gor">GoReplay</span> Session registered. Waiting for RUNNING state…<br>Datadog monitor created · watching error rate + latency</div></div>
+      <div class="msg"><div class="msg-avatar ai">AI</div><div class="msg-bubble gor-msg"><div class="sender">ALTO · 14:16</div><span class="tag tag-ok">STATUS</span> Mirror running · 142 req/s → staging · Error rate: 0.2% · p99: 285ms</div></div>
+      <div class="msg"><div class="msg-avatar ai">AI</div><div class="msg-bubble gor-msg"><div class="sender">ALTO · 14:41</div><span class="tag tag-ok">COMPLETE</span> GoReplay session ended cleanly.<br><br>📄 Report: <strong>confluence.company.com/…/mirror-2026-12-06</strong><br>✅ No anomalies · 254,800 packets replayed · Error rate: 0.2%</div></div>
+    </div>
+  </section>
+
+  <section id="api-surface">
+    <h2><span class="num">6</span>API Surface</h2>
+    <h3>Akamai CloudTest REST API</h3>
+    <div class="infobox warn"><span class="icon">⚠️</span><span><strong>Week 1 blocker:</strong> API credentials must be provisioned by the Akamai account team. Request API access via your Akamai Portal account with the <em>Load Testing API</em> entitlement. Confirm grid management paths (<code>/api/v1/grids</code>) with your Akamai TAM. Expect 3–5 business days.</span></div>
+    <table class="api-table">
+      <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><span class="api-method post">POST</span></td><td><code>/api/v1/grids</code></td><td>Provision a new test grid (region, node count, instance type)</td></tr>
+        <tr><td><span class="api-method get">GET</span></td><td><code>/api/v1/grids/{id}</code></td><td>Poll grid status (PROVISIONING → READY → STOPPING → STOPPED)</td></tr>
+        <tr><td><span class="api-method post">POST</span></td><td><code>/api/v1/grids/{id}/stop</code></td><td>Deprovision grid after run completes</td></tr>
+        <tr><td><span class="api-method get">GET</span></td><td><code>/api/v1/compositions</code></td><td>List available test compositions by name and ID</td></tr>
+        <tr><td><span class="api-method post">POST</span></td><td><code>/api/v1/compositions/{id}/runs</code></td><td>Start a run with VU count, ramp profile, region, grid ID, and duration</td></tr>
+        <tr><td><span class="api-method get">GET</span></td><td><code>/api/v1/runs/{runId}</code></td><td>Poll run status (STARTING → RUNNING → COMPLETED)</td></tr>
+        <tr><td><span class="api-method get">GET</span></td><td><code>/api/v1/runs/{runId}/results</code></td><td>Retrieve throughput, error rate, latency percentiles</td></tr>
+        <tr><td><span class="api-method post">POST</span></td><td><code>/api/v1/runs/{runId}/stop</code></td><td>Abort an active run on SRE instruction</td></tr>
+      </tbody>
+    </table>
+
+    <h3>GoReplay HTTP Management API</h3>
+    <div class="infobox gor"><span class="icon">🔄</span><span>Start GoReplay with <code>--http-server :8282</code> to expose the management API. Confirm exact endpoint paths against your installed GoReplay version (API changed between v1 and v2).</span></div>
+    <table class="api-table">
+      <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><span class="api-method get">GET</span></td><td><code>/api/v1/status</code></td><td>Session status + live counters (rps, packets sent/received, errors)</td></tr>
+        <tr><td><span class="api-method post">POST</span></td><td><code>/api/v1/stop</code></td><td>Graceful shutdown of the GoReplay process</td></tr>
+        <tr><td><span class="api-method post">POST</span></td><td><code>/api/v1/pause</code></td><td>Pause replay (MIRROR/REPLAY modes)</td></tr>
+        <tr><td><span class="api-method post">POST</span></td><td><code>/api/v1/resume</code></td><td>Resume a paused session</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Datadog Metrics API</h3>
+    <table class="api-table">
+      <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><span class="api-method post">POST</span></td><td><code>/api/v1/monitor</code></td><td>Create a scoped anomaly monitor at session start (CloudTest or GoReplay)</td></tr>
+        <tr><td><span class="api-method get">GET</span></td><td><code>/api/v2/query/timeseries</code></td><td>60-second metric polls (p50/p99 latency, error rate, CPU, DB pool)</td></tr>
+        <tr><td><span class="api-method get">GET</span></td><td><code>/api/v1/graph/snapshot</code></td><td>Generate metric chart PNGs to embed in Jira defects</td></tr>
+        <tr><td><span class="api-method get">GET</span></td><td><code>/api/v1/monitor/{id}/search</code></td><td>Query monitor breach events during the test window</td></tr>
+      </tbody>
+    </table>
+    <h3>Atlassian Cloud APIs</h3>
+    <table class="api-table">
+      <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><span class="api-method post">POST</span></td><td><code>jira/rest/api/3/issue</code></td><td>Create defect with anomaly summary, Datadog chart, run/session ID, severity</td></tr>
+        <tr><td><span class="api-method post">POST</span></td><td><code>confluence/wiki/api/v2/pages</code></td><td>Publish test report under configured parent space</td></tr>
+        <tr><td><span class="api-method post">POST</span></td><td><code>jira/rest/api/3/issue/{id}/attachments</code></td><td>Attach Datadog metric screenshots to defect</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="plan">
+    <h2><span class="num">7</span>4-Week Sprint Plan</h2>
+    <div class="sprint-row">
+      <div class="sprint-row-header"><div class="sprint-label">📋 Week 1 — Foundation &amp; API Access</div><div class="sprint-badge">Dec 8–12</div></div>
+      <ul class="sprint-tasks">
+        <li>Submit Akamai CloudTest API access request</li><li>Provision Azure Bot Service in Teams tenant</li>
+        <li>Create Python project repo (alto-orchestrator)</li><li>Datadog API key + app key provisioned</li>
+        <li>Atlassian API tokens for Jira + Confluence</li><li>Scaffold config: env vars, Azure Key Vault</li>
+        <li>Define anomaly thresholds with SRE team</li><li>Map all CloudTest composition names → IDs</li>
+        <li>Confirm GoReplay HTTP API paths with Akamai TAM</li><li>Confirm CloudTest grid management API paths</li>
+      </ul>
+    </div>
+    <div class="sprint-row">
+      <div class="sprint-row-header"><div class="sprint-label">🔌 Week 2 — Core Integrations</div><div class="sprint-badge">Dec 15–19</div></div>
+      <ul class="sprint-tasks">
+        <li>CloudTest adapter: grid provision/deprovision</li><li>CloudTest adapter: compose, run, poll, stop</li>
+        <li>GoReplay adapter: register, status, stop (HTTP mgmt)</li><li>GoReplay NLU: mode/speed/duration extraction</li>
+        <li>Datadog adapter: query metrics, snapshot</li><li>Teams bot: receive message, post card</li>
+        <li>NLU routing: GoReplay vs CloudTest dispatch</li><li>Test parameter confirmation flow in Teams</li>
+        <li>Abort/stop command handling (all paths)</li><li>Unit tests for all adapters (mocked APIs)</li>
+      </ul>
+    </div>
+    <div class="sprint-row">
+      <div class="sprint-row-header"><div class="sprint-label">🧠 Week 3 — AI Brain + Reporting</div><div class="sprint-badge">Jan 5–9</div></div>
+      <ul class="sprint-tasks">
+        <li>Anomaly detection loop (60s poll + reasoning)</li><li>Teams anomaly alert with continue/abort prompt</li>
+        <li>Jira defect auto-creation on anomaly</li><li>Datadog chart attachment to defects</li>
+        <li>Confluence report page template</li><li>Post-test report generation via Claude</li>
+        <li>GoReplay stats in Confluence report</li><li>Integration tests with staging Akamai account</li>
+      </ul>
+    </div>
+    <div class="sprint-row">
+      <div class="sprint-row-header"><div class="sprint-label">🚀 Week 4 — End-to-End &amp; Handoff</div><div class="sprint-badge">Jan 12–16</div></div>
+      <ul class="sprint-tasks">
+        <li>Full dry-run with SRE team shadowing</li><li>Tune anomaly thresholds from dry-run data</li>
+        <li>Teams bot UX polish (Adaptive Cards)</li><li>Error handling + graceful failure modes</li>
+        <li>Runbook for SRE team</li><li>Credentials handoff to DevOps (Colombia)</li>
+        <li>First live weekly test execution with ALTO</li><li>Retrospective + V2 backlog</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="access">
+    <h2><span class="num">8</span>Access &amp; Credential Checklist</h2>
+    <p>All credentials go into a secrets manager (Azure Key Vault or AWS Secrets Manager). No plaintext config files in the repo.</p>
+    <ul class="checklist">
+      <li><span class="check-box"></span> Akamai CloudTest API key + secret (Akamai Portal → Load Testing API entitlement)<span class="owner">DevOps · Colombia</span></li>
+      <li><span class="check-box"></span> Azure Bot Service registration (App ID + password) for Teams tenant<span class="owner">DevOps · Colombia</span></li>
+      <li><span class="check-box"></span> Datadog API key + application key (metrics, monitors, graph snapshots)<span class="owner">SRE Team</span></li>
+      <li><span class="check-box"></span> Atlassian API token for Jira Cloud (create issues, attach files)<span class="owner">Resiliency Team</span></li>
+      <li><span class="check-box"></span> Atlassian API token for Confluence Cloud (create pages in test-results space)<span class="owner">Resiliency Team</span></li>
+      <li><span class="check-box"></span> Anthropic API key (Claude API for NLU + report generation)<span class="owner">Resiliency Team</span></li>
+      <li><span class="check-box"></span> GoReplay management server host:port per environment (e.g. prod-gor-host:8282)<span class="owner">DevOps · Brazil</span></li>
+      <li><span class="check-box"></span> Jira project key where defects will be filed (e.g., PERF)<span class="owner">SRE Team</span></li>
+      <li><span class="check-box"></span> Confluence space key and parent page ID for test reports<span class="owner">SRE Team</span></li>
+      <li><span class="check-box"></span> Teams channel webhook URL for the #load-test-orchestrator channel<span class="owner">DevOps · Colombia</span></li>
+    </ul>
+  </section>
+
+  <section id="risks">
+    <h2><span class="num">9</span>Risks &amp; Open Decisions</h2>
+    <div class="component-grid">
+      <div class="component-card"><span class="c-icon">⚠️</span><div class="c-name">CloudTest API availability</div><span class="c-tech" style="background:var(--warn-soft);color:var(--warn);">HIGH · Week 1</span><p>No confirmed API access yet. If Akamai cannot provide REST API access in time, fallback is Playwright-driven browser automation of the CloudTest UI (slower but unblocked). Grid API paths must be confirmed with Akamai TAM.</p></div>
+      <div class="component-card"><span class="c-icon">🔄</span><div class="c-name">GoReplay HTTP API version</div><span class="c-tech" style="background:var(--gor-soft);color:var(--gor);">MEDIUM · Week 1</span><p>GoReplay's HTTP management API changed between v1 and v2. Confirm <code>/api/v1/status</code> and <code>/api/v1/stop</code> paths against the installed version. Fallback: SSH subprocess control instead of HTTP.</p></div>
+      <div class="component-card"><span class="c-icon">🎚️</span><div class="c-name">Anomaly threshold calibration</div><span class="c-tech" style="background:var(--warn-soft);color:var(--warn);">MEDIUM · Week 1</span><p>Load tests generate metric spikes that look like prod anomalies. SRE team must define per-test-window thresholds to avoid false-positive Jira tickets. Applies to both CloudTest and GoReplay sessions.</p></div>
+      <div class="component-card"><span class="c-icon">🔐</span><div class="c-name">Production blast radius</div><span class="c-tech" style="background:var(--crit-soft);color:var(--crit);">HIGH · Ongoing</span><p>ALTO touches production. All composition triggers AND GoReplay sessions must require an explicit SRE YES confirmation in Teams — never auto-trigger without human approval. GoReplay MIRROR directly forwards live traffic.</p></div>
+      <div class="component-card"><span class="c-icon">🌍</span><div class="c-name">Multi-timezone coordination</div><span class="c-tech" style="background:var(--accent-soft);color:var(--accent);">LOW · Design</span><p>India / Colombia / Brazil teams are in different time zones. ALTO logs all actions with UTC timestamps and posts to Teams so any team can review the full audit trail asynchronously.</p></div>
+      <div class="component-card"><span class="c-icon">🛑</span><div class="c-name">Auto-abort policy</div><span class="c-tech" style="background:var(--warn-soft);color:var(--warn);">MEDIUM · Week 1</span><p>Open decision: should ALTO auto-abort when error rate exceeds 5%, or always ask the SRE first? Define this policy in Week 1. Applies equally to CloudTest runs and GoReplay sessions.</p></div>
+    </div>
+    <div class="infobox info" style="margin-top:20px">
+      <span class="icon">📌</span>
+      <span><strong>Open decision needed from SRE team:</strong> Should ALTO auto-abort the test when a critical threshold is breached (error rate &gt; 5%), or always ask the SRE first? Define this policy in Week 1 before any code is written for the anomaly handler. The same policy will govern both CloudTest compositions and GoReplay sessions.</span>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALTO — Technical Reference: Adapters &amp; Models</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f9fafb;--surface:#fff;--surface2:#f3f4f6;--border:#e5e7eb;
+    --text:#111827;--text2:#374151;--text3:#6b7280;
+    --accent:#2563eb;--accent-soft:#eff6ff;--accent-border:#bfdbfe;
+    --ok:#059669;--ok-soft:#ecfdf5;--ok-border:#6ee7b7;
+    --warn:#d97706;--warn-soft:#fffbeb;--warn-border:#fcd34d;
+    --crit:#dc2626;--crit-soft:#fef2f2;
+    --gor:#0891b2;--gor-soft:#ecfeff;--gor-border:#a5f3fc;
+    --purple:#7c3aed;--purple-soft:#f5f3ff;--purple-border:#ddd6fe;
+    --pink:#db2777;--pink-soft:#fdf2f8;--pink-border:#fbcfe8;
+    --green:#166534;--green-soft:#f0fdf4;--green-border:#bbf7d0;
+    --fn-body:'Inter',system-ui,sans-serif;
+    --fn-mono:'JetBrains Mono',monospace;
+  }
+  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#0f172a;--surface:#1e293b;--surface2:#293548;--border:#334155;
+    --text:#f1f5f9;--text2:#cbd5e1;--text3:#94a3b8;
+    --accent:#3b82f6;--accent-soft:#172554;--accent-border:#1d4ed8;
+    --ok:#34d399;--ok-soft:#022c22;--ok-border:#065f46;
+    --warn:#fbbf24;--warn-soft:#1c1500;--warn-border:#92400e;
+    --crit:#f87171;--crit-soft:#2d0a0a;
+    --gor:#22d3ee;--gor-soft:#0a2730;--gor-border:#0e7490;
+    --purple:#a78bfa;--purple-soft:#1a1040;--purple-border:#4c1d95;
+    --pink:#f472b6;--pink-soft:#2a0a1a;--pink-border:#9d174d;
+    --green:#34d399;--green-soft:#022c22;--green-border:#065f46;
+    color-scheme:dark;
+  }}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--fn-body);background:var(--bg);color:var(--text);font-size:15px;line-height:1.65}
+  .page{max-width:1020px;margin:0 auto;padding:48px 24px 100px}
+  /* Header */
+  .doc-header{border-bottom:1px solid var(--border);padding-bottom:28px;margin-bottom:36px}
+  .eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+  h1{font-size:2rem;font-weight:700;line-height:1.2;margin-bottom:10px}
+  .doc-meta{font-size:13px;color:var(--text3);display:flex;flex-wrap:wrap;gap:20px}
+  /* TOC */
+  .toc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 24px;margin-bottom:44px}
+  .toc-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:12px}
+  .toc ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:5px 24px}
+  .toc a{color:var(--accent);text-decoration:none;font-size:13.5px}
+  .toc a:hover{text-decoration:underline}
+  /* Sections */
+  section{margin-bottom:60px}
+  h2{font-size:1.3rem;font-weight:700;margin-bottom:20px;padding-bottom:10px;border-bottom:2px solid var(--border);display:flex;align-items:center;gap:10px}
+  h2 .num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;flex-shrink:0}
+  h3{font-size:1rem;font-weight:700;margin:28px 0 10px;display:flex;align-items:center;gap:8px}
+  h3 .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  h4{font-size:.9rem;font-weight:600;margin:18px 0 6px;color:var(--text2)}
+  p{color:var(--text2);margin-bottom:12px}
+  /* Adapter card header */
+  .adapter-header{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:28px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px}
+  .adapter-icon{font-size:36px;flex-shrink:0}
+  .adapter-meta{flex:1;min-width:200px}
+  .adapter-name{font-size:1.15rem;font-weight:700;margin-bottom:4px}
+  .adapter-file{font-family:var(--fn-mono);font-size:11px;color:var(--text3);margin-bottom:8px}
+  .pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;margin-right:4px;margin-bottom:2px}
+  .pill-blue{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border)}
+  .pill-green{background:var(--green-soft);color:var(--green);border:1px solid var(--green-border)}
+  .pill-warn{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-border)}
+  .pill-gor{background:var(--gor-soft);color:var(--gor);border:1px solid var(--gor-border)}
+  .pill-purple{background:var(--purple-soft);color:var(--purple);border:1px solid var(--purple-border)}
+  .pill-pink{background:var(--pink-soft);color:var(--pink);border:1px solid var(--pink-border)}
+  /* Interface method table */
+  .method-table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0 24px}
+  .method-table th{background:var(--surface2);text-align:left;padding:7px 12px;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);border-bottom:1px solid var(--border)}
+  .method-table td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+  .method-table tr:last-child td{border-bottom:none}
+  .method-table code{font-family:var(--fn-mono);font-size:12px;background:var(--surface2);padding:1px 5px;border-radius:4px;color:var(--accent)}
+  .method-name{font-family:var(--fn-mono);font-size:12px;font-weight:600;color:var(--text)}
+  /* Code block */
+  pre{background:#1e293b;color:#e2e8f0;border-radius:8px;padding:16px 20px;overflow-x:auto;font-family:var(--fn-mono);font-size:12.5px;line-height:1.7;margin:12px 0 20px}
+  pre .kw{color:#93c5fd}
+  pre .cls{color:#34d399}
+  pre .str{color:#fca5a5}
+  pre .cm{color:#64748b;font-style:italic}
+  pre .num{color:#fbbf24}
+  pre .dec{color:#f9a8d4}
+  /* Model card */
+  .model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:16px 0 28px}
+  .model-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+  .model-card .m-name{font-family:var(--fn-mono);font-size:13px;font-weight:600;margin-bottom:6px}
+  .model-card .m-kind{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;display:inline-block;margin-bottom:8px}
+  .model-card .m-kind.enum{background:#f5f3ff;color:#7c3aed}
+  .model-card .m-kind.dc{background:var(--accent-soft);color:var(--accent)}
+  .model-card ul{list-style:none;margin:0}
+  .model-card ul li{font-size:12.5px;color:var(--text3);padding:2px 0;display:flex;gap:6px}
+  .model-card ul li::before{content:'·';color:var(--accent);flex-shrink:0}
+  .model-card ul li code{font-family:var(--fn-mono);font-size:11.5px;background:var(--surface2);padding:0 4px;border-radius:3px;color:var(--text)}
+  /* Infobox */
+  .box{border-radius:8px;padding:14px 16px;margin:14px 0;font-size:13.5px;display:flex;gap:10px;align-items:flex-start}
+  .box.info{background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--text2)}
+  .box.warn{background:var(--warn-soft);border:1px solid var(--warn-border);color:var(--text2)}
+  .box.ok{background:var(--ok-soft);border:1px solid var(--ok-border);color:var(--text2)}
+  .box .ico{flex-shrink:0;font-size:16px}
+  /* Dependency map */
+  .dep-flow{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin:16px 0}
+  .dep-box{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:600;font-family:var(--fn-mono);text-align:center}
+  .dep-arrow{color:var(--text3);padding:0 8px;font-size:16px}
+  /* State machine diagram */
+  .state-row{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin:16px 0}
+  .state{border-radius:6px;padding:8px 12px;font-size:12px;font-weight:600;text-align:center;min-width:100px}
+  .state.grey{background:var(--surface2);border:1.5px solid var(--border);color:var(--text2)}
+  .state.blue{background:var(--accent-soft);border:1.5px solid var(--accent-border);color:var(--accent)}
+  .state.ok{background:var(--ok-soft);border:1.5px solid var(--ok-border);color:var(--ok)}
+  .state.warn{background:var(--warn-soft);border:1.5px solid var(--warn-border);color:var(--warn)}
+  .state.crit{background:var(--crit-soft);border:1.5px solid #fca5a5;color:var(--crit)}
+  .state.gor{background:var(--gor-soft);border:1.5px solid var(--gor-border);color:var(--gor)}
+  .state-arrow{color:var(--text3);padding:0 6px;font-size:16px}
+  /* Exception table */
+  .exc-table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 20px}
+  .exc-table th{background:var(--surface2);text-align:left;padding:7px 12px;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);border-bottom:1px solid var(--border)}
+  .exc-table td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+  .exc-table tr:last-child td{border-bottom:none}
+  .exc-table code{font-family:var(--fn-mono);font-size:11.5px;background:var(--surface2);padding:1px 5px;border-radius:4px;color:var(--crit)}
+  .http{font-size:11px;font-family:var(--fn-mono);font-weight:600;padding:2px 5px;border-radius:4px}
+  .h401{background:#fef2f2;color:#991b1b}
+  .h403{background:#fef3c7;color:#92400e}
+  .h404{background:#eff6ff;color:#1e40af}
+  .h429{background:#f5f3ff;color:#5b21b6}
+  .h500{background:#fef2f2;color:#991b1b}
+  /* Two column layout */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:16px 0}
+  @media(max-width:680px){.two-col{grid-template-columns:1fr}.method-table{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="doc-header">
+  <div class="eyebrow">Technical Reference — Adapters &amp; Domain Models</div>
+  <h1>ALTO — Adapter &amp; Model Architecture</h1>
+  <div class="doc-meta">
+    <span>📦 Project: <code style="font-family:var(--fn-mono);font-size:12px">C:\Users\maher\PycharmProjects\PythonProjectSRE\</code></span>
+    <span>🐍 Python 3.11</span>
+    <span>📅 December 2026</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="toc-title">Contents</div>
+  <ol>
+    <li><a href="#design">1. Design Principles</a></li>
+    <li><a href="#cloudtest">2. CloudTest Adapter</a></li>
+    <li><a href="#datadog">3. Datadog Adapter</a></li>
+    <li><a href="#teams">4. Teams Adapter</a></li>
+    <li><a href="#jira">5. Jira Adapter</a></li>
+    <li><a href="#confluence">6. Confluence Adapter</a></li>
+    <li><a href="#goreplay">7. GoReplay Adapter</a></li>
+    <li><a href="#nlu">8. NLU Layer</a></li>
+    <li><a href="#orchestrator">9. Orchestrator</a></li>
+    <li><a href="#models">10. Domain Model Index</a></li>
+    <li><a href="#deps">11. Dependency Map</a></li>
+    <li><a href="#testing">12. Testing Strategy</a></li>
+  </ol>
+</nav>
+
+<!-- ═══════════════════════════════════════════ 1. DESIGN PRINCIPLES -->
+<section id="design">
+  <h2><span class="num">1</span>Design Principles</h2>
+
+  <div class="box info">
+    <span class="ico">📐</span>
+    <span>Every external service has exactly <strong>two classes</strong> behind one <strong>Abstract Base Class (ABC)</strong>: a real HTTP client and a deterministic mock. The orchestrator is typed against the ABC only — it can never import the concrete class directly. This guarantees 100% offline testability with zero network calls, no credentials, and no sleeps (except the <code>wait_for_status</code> helpers).</span>
+  </div>
+
+  <h3><span class="dot" style="background:var(--accent)"></span>Three-tier class hierarchy (per adapter)</h3>
+  <div class="dep-flow">
+    <div class="dep-box" style="border-color:var(--accent-border);color:var(--accent)">BaseXxxClient (ABC)</div>
+    <div class="dep-arrow">→</div>
+    <div class="dep-box">XxxClient (real HTTP)</div>
+    <div class="dep-arrow" style="color:var(--text3)">+</div>
+    <div class="dep-box" style="border-color:var(--ok-border);color:var(--ok)">XxxMockClient (fake)</div>
+  </div>
+
+  <div class="two-col" style="margin-top:20px">
+    <div>
+      <h4>File layout</h4>
+      <pre>alto/
+  adapters/
+    cloudtest.py   ← CloudTest + Grid
+    datadog.py     ← Metrics + Monitors
+    teams.py       ← Azure Bot Framework
+    jira.py        ← Atlassian Jira v3
+    confluence.py  ← Atlassian Confluence v2
+    goreplay.py    ← GoReplay HTTP mgmt
+  models/
+    test_run.py    ← Grid + Run domain objects
+    datadog.py     ← Metrics + Anomaly objects
+    teams.py       ← Message / Card objects
+    jira.py        ← Defect / Issue objects
+    confluence.py  ← Page / Report objects
+    goreplay.py    ← Session domain objects
+  nlu.py           ← RegexNlu / ClaudeNlu / GoReplayNlu
+  orchestrator.py  ← State machine</pre>
+    </div>
+    <div>
+      <h4>Key contracts</h4>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:0">
+        <li style="font-size:13.5px;color:var(--text2)"><strong>Secrets:</strong> credentials are never stored in source files; real clients accept credentials as constructor arguments sourced from Azure Key Vault / AWS Secrets Manager.</li>
+        <li style="font-size:13.5px;color:var(--text2)"><strong>Retry:</strong> all real HTTP clients mount <code>urllib3.Retry</code> with backoff on 429/5xx responses.</li>
+        <li style="font-size:13.5px;color:var(--text2)"><strong>Logging:</strong> every adapter uses <code>logging.getLogger(__name__)</code> — no print statements.</li>
+        <li style="font-size:13.5px;color:var(--text2)"><strong>Thread safety:</strong> single-threaded orchestrator model; mocks are not thread-safe by design.</li>
+        <li style="font-size:13.5px;color:var(--text2)"><strong>Safety rule:</strong> ALL traffic triggers require explicit SRE YES in Teams — never auto-triggered.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ 2. CLOUDTEST -->
+<section id="cloudtest">
+  <h2><span class="num">2</span>CloudTest Adapter</h2>
+  <div class="adapter-header">
+    <div class="adapter-icon">⚡</div>
+    <div class="adapter-meta">
+      <div class="adapter-name">CloudTest Adapter + Grid Lifecycle</div>
+      <div class="adapter-file">alto/adapters/cloudtest.py · alto/models/test_run.py</div>
+      <span class="pill pill-blue">Akamai CloudTest REST API</span>
+      <span class="pill pill-warn">Grid: PROVISIONING→READY→STOPPING→STOPPED</span>
+      <span class="pill pill-green">Mock: deterministic, no network</span>
+    </div>
+  </div>
+
+  <h3><span class="dot" style="background:var(--accent)"></span>BaseCloudTestClient interface</h3>
+  <table class="method-table">
+    <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method-name">list_compositions()</span></td><td><code>list[Composition]</code></td><td>All compositions in the CloudTest account</td></tr>
+      <tr><td><span class="method-name">find_composition(name)</span></td><td><code>Composition</code></td><td>Case-insensitive name lookup; raises <code>CloudTestNotFoundError</code></td></tr>
+      <tr><td><span class="method-name">start_run(request)</span></td><td><code>str</code> run_id</td><td>Submit composition run; returns immediately (async)</td></tr>
+      <tr><td><span class="method-name">get_run_status(run_id)</span></td><td><code>RunStatus</code></td><td>Current lifecycle state of a run</td></tr>
+      <tr><td><span class="method-name">get_run_metrics(run_id)</span></td><td><code>RunMetrics</code></td><td>Point-in-time metrics snapshot (VUs, throughput, latency, errors)</td></tr>
+      <tr><td><span class="method-name">get_run_result(run_id)</span></td><td><code>RunResult</code></td><td>Final aggregated result for a terminal run</td></tr>
+      <tr><td><span class="method-name">stop_run(run_id)</span></td><td><code>None</code></td><td>Abort a running composition</td></tr>
+      <tr><td><span class="method-name">provision_grid(request)</span></td><td><code>str</code> grid_id</td><td>Request grid nodes; returns immediately (async)</td></tr>
+      <tr><td><span class="method-name">get_grid_status(grid_id)</span></td><td><code>GridStatus</code></td><td>Current grid lifecycle state</td></tr>
+      <tr><td><span class="method-name">deprovision_grid(grid_id)</span></td><td><code>None</code></td><td>Begin grid teardown; poll until STOPPED</td></tr>
+      <tr><td><span class="method-name">wait_for_grid(grid_id, target, …)</span></td><td><code>GridStatus</code></td><td><em>Concrete helper.</em> Polls every 15 s, times out after 15 min</td></tr>
+      <tr><td><span class="method-name">wait_for_status(run_id, target, …)</span></td><td><code>RunStatus</code></td><td><em>Concrete helper.</em> Polls every 10 s, times out after 5 min</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="dot" style="background:var(--warn)"></span>Grid state machine</h3>
+  <div class="state-row">
+    <div class="state warn">PROVISIONING</div><div class="state-arrow">→</div>
+    <div class="state ok">READY</div><div class="state-arrow">→</div>
+    <div class="state warn">STOPPING</div><div class="state-arrow">→</div>
+    <div class="state grey">STOPPED</div>
+    <div class="state-arrow" style="color:var(--text3)">|</div>
+    <div class="state crit">ERROR</div>
+  </div>
+  <p style="font-size:13px;color:var(--text3);margin-top:4px">Mock advances: PROVISIONING→READY after 2 ticks of <code>get_grid_status()</code>; STOPPING→STOPPED after 1 tick.</p>
+
+  <h3><span class="dot" style="background:var(--accent)"></span>Run state machine</h3>
+  <div class="state-row">
+    <div class="state grey">PENDING</div><div class="state-arrow">→</div>
+    <div class="state grey">STARTING</div><div class="state-arrow">→</div>
+    <div class="state blue">RUNNING</div><div class="state-arrow">→</div>
+    <div class="state grey">STOPPING</div><div class="state-arrow">→</div>
+    <div class="state ok">COMPLETED</div>
+    <div class="state-arrow" style="color:var(--text3)">|</div>
+    <div class="state crit">ABORTED</div>
+    <div class="state-arrow" style="color:var(--text3)">|</div>
+    <div class="state crit">FAILED</div>
+  </div>
+
+  <h3><span class="dot" style="background:var(--crit)"></span>Exceptions</h3>
+  <table class="exc-table">
+    <thead><tr><th>Exception</th><th>HTTP trigger</th><th>When raised</th></tr></thead>
+    <tbody>
+      <tr><td><code>CloudTestAuthError</code></td><td><span class="http h401">401</span> <span class="http h403">403</span></td><td>Invalid or missing API key</td></tr>
+      <tr><td><code>CloudTestNotFoundError</code></td><td><span class="http h404">404</span></td><td>Composition or run ID does not exist</td></tr>
+      <tr><td><code>CloudTestTimeoutError</code></td><td>—</td><td>Grid or run did not reach target state within timeout</td></tr>
+      <tr><td><code>CloudTestGridError</code></td><td>—</td><td>Grid provisioning or deprovisioning failed</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="dot" style="background:var(--ok)"></span>Mock behaviour</h3>
+  <p><code>CloudTestMockClient</code> simulates a realistic run with a p99 latency spike (<code>1840 ms</code>) and error rate spike (<code>2.4%</code>) around the <strong>65–75% mark of the hold phase</strong>, so the full anomaly detection pipeline is exercised in every test run. No network, no sleeps, deterministic with <code>seed=42</code>.</p>
+  <p>Four built-in compositions: <strong>Checkout Flow</strong>, <strong>Search API</strong>, <strong>Login Burst</strong>, <strong>Homepage</strong>.</p>
+
+  <h3><span class="dot" style="background:var(--purple)"></span>Real client authentication</h3>
+  <p>The <code>CloudTestClient</code> sends <code>Authorization: Bearer &lt;api_key&gt;</code>. An alternative session-token flow (login endpoint → <code>X-Auth-Token</code>) is stubbed out in <code>_authenticate()</code>. Confirm the exact scheme with the Akamai TAM before Week 1 go-live.</p>
+  <div class="box warn"><span class="ico">⚠️</span><span>All REST paths (<code>_PATH_COMPOSITIONS</code>, <code>_PATH_JOBS</code>, <code>_PATH_GRIDS</code>) are based on the SOASTA CloudTest v1 spec and must be verified against the live Akamai tenant before go-live.</span></div>
+</section>
+
+<!-- ═══════════════════════════════════════════ 3. DATADOG -->
+<section id="datadog">
+  <h2><span class="num">3</span>Datadog Adapter</h2>
+  <div class="adapter-header">
+    <div class="adapter-icon">📊</div>
+    <div class="adapter-meta">
+      <div class="adapter-name">Datadog Metrics + Monitor Adapter</div>
+      <div class="adapter-file">alto/adapters/datadog.py · alto/models/datadog.py</div>
+      <span class="pill pill-purple">Datadog API v1 + v2</span>
+      <span class="pill pill-blue">60-second poll cycle</span>
+      <span class="pill pill-green">Mock: spike at 65–75% of duration</span>
+    </div>
+  </div>
+
+  <h3><span class="dot" style="background:var(--purple)"></span>BaseDatadogClient interface</h3>
+  <table class="method-table">
+    <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method-name">create_monitor(config)</span></td><td><code>str</code> monitor_id</td><td>Create a Datadog composite monitor scoped to the test run; returns immediately</td></tr>
+      <tr><td><span class="method-name">delete_monitor(monitor_id)</span></td><td><code>None</code></td><td>Delete the monitor after the test completes (always called — even on abort)</td></tr>
+      <tr><td><span class="method-name">query_metrics(thresholds, from_ts, to_ts)</span></td><td><code>list[MetricSeries]</code></td><td>Batch query all configured metric series over an epoch-second window</td></tr>
+      <tr><td><span class="method-name">get_metric_snapshot_url(query, from_ts, to_ts)</span></td><td><code>str</code></td><td>Request a Datadog graph snapshot PNG URL; valid ~24 h; embedded in Jira defects</td></tr>
+      <tr><td><span class="method-name">check_thresholds(series_list, thresholds)</span></td><td><code>list[AnomalyEvent]</code></td><td><em>Concrete shared helper.</em> Compares latest series values against warning/critical levels</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="dot" style="background:var(--warn)"></span>Default metric thresholds</h3>
+  <table class="method-table">
+    <thead><tr><th>Metric</th><th>Datadog query</th><th>Warning</th><th>Critical</th><th>Unit</th></tr></thead>
+    <tbody>
+      <tr><td>p99 latency</td><td><code>avg:trace.web.request.duration.by.service.p99{*}</code></td><td>800</td><td>1000</td><td>ms</td></tr>
+      <tr><td>p50 latency</td><td><code>avg:trace.web.request.duration.by.service.p50{*}</code></td><td>400</td><td>600</td><td>ms</td></tr>
+      <tr><td>error rate</td><td><code>sum:trace.web.request.errors{*}.as_rate() / …</code></td><td>1%</td><td>2%</td><td>%</td></tr>
+      <tr><td>CPU utilization</td><td><code>avg:system.cpu.user{*}</code></td><td>70%</td><td>85%</td><td>%</td></tr>
+      <tr><td>DB connection pool</td><td><code>avg:checkout_svc.db.pool.utilization{*}</code></td><td>70%</td><td>90%</td><td>%</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:13px;color:var(--text3)">These are conservative defaults. The SRE team must calibrate their own thresholds in Week 1 — load tests generate spikes that differ from production anomalies.</p>
+
+  <h3><span class="dot" style="background:var(--ok)"></span>Mock behaviour</h3>
+  <p>The <code>DatadogMockClient</code> generates synthetic metric series whose spike window (<strong>65–75% of <code>test_duration_minutes</code></strong>) is synchronized with the CloudTest mock. The p50 latency baseline is <code>random.uniform(130, 160)</code> (safely below the 400 ms warning), while p99 spikes to <code>1840 ms</code> in the spike window — matching the CloudTest mock's <code>RunMetrics</code> values so anomaly tests are deterministic.</p>
+  <div class="box info"><span class="ico">🔧</span><span><strong>Bug fixed (session):</strong> <code>_generate_value</code> previously used <code>"p99" in name or "latency" in name</code>, which matched "p50 latency" and gave it a 300–450 ms baseline — causing false anomalies. Fixed to <code>"p99" in name</code> only. p50 now falls through to its own branch with baseline 130–160 ms.</span></div>
+
+  <h3><span class="dot" style="background:var(--crit)"></span>Exceptions</h3>
+  <table class="exc-table">
+    <thead><tr><th>Exception</th><th>Trigger</th><th>When raised</th></tr></thead>
+    <tbody>
+      <tr><td><code>DatadogAuthError</code></td><td><span class="http h403">403</span></td><td>Invalid or missing API key / app key</td></tr>
+      <tr><td><code>DatadogRateLimitError</code></td><td><span class="http h429">429</span></td><td>Datadog rate limit hit; Retry adapter handles up to 3 attempts</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════ 4. TEAMS -->
+<section id="teams">
+  <h2><span class="num">4</span>Teams Adapter</h2>
+  <div class="adapter-header">
+    <div class="adapter-icon">💬</div>
+    <div class="adapter-meta">
+      <div class="adapter-name">Microsoft Teams Bot Adapter</div>
+      <div class="adapter-file">alto/adapters/teams.py · alto/models/teams.py</div>
+      <span class="pill pill-blue">Azure Bot Framework v3 Conversations API</span>
+      <span class="pill pill-warn">OAuth2 client credentials — botframework scope</span>
+      <span class="pill pill-green">Mock: in-memory message queue</span>
+    </div>
+  </div>
+
+  <h3><span class="dot" style="background:var(--accent)"></span>BaseTeamsClient interface</h3>
+  <table class="method-table">
+    <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method-name">send_text(channel_id, text)</span></td><td><code>str</code> activity_id</td><td>Post a plain-text message to the SRE Teams channel</td></tr>
+      <tr><td><span class="method-name">send_card(channel_id, card)</span></td><td><code>str</code> activity_id</td><td>Post an Adaptive Card (dict); used for structured status / anomaly cards</td></tr>
+      <tr><td><span class="method-name">get_next_message(channel_id, timeout_polls)</span></td><td><code>Optional[IncomingMessage]</code></td><td>Block (poll) for the next SRE reply in a channel; returns <code>None</code> on timeout</td></tr>
+      <tr><td><span class="method-name">inject_message(text, channel_id)</span></td><td><code>None</code></td><td><em>Mock-only.</em> Enqueue a fake SRE message for test scenarios</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="dot" style="background:var(--purple)"></span>Adaptive Card builders (models/teams.py)</h3>
+  <table class="method-table">
+    <thead><tr><th>Function</th><th>Used when</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method-name">build_run_started_card(run_id, composition_name, vus, region)</span></td><td>Immediately after the SRE confirms and the run is submitted</td></tr>
+      <tr><td><span class="method-name">build_anomaly_card(anomaly, run_id, snapshot_url)</span></td><td>Each time <code>check_thresholds()</code> returns a new <code>AnomalyEvent</code></td></tr>
+      <tr><td><span class="method-name">build_run_complete_card(result, page_url, jira_keys)</span></td><td>After Confluence report is published and Jira defects filed</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="dot" style="background:var(--warn)"></span>Message classification (IncomingMessage.kind)</h3>
+  <div class="model-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+    <div class="model-card"><div class="m-name">CONFIRMATION</div><p style="font-size:12.5px;color:var(--text3);margin:0">Keywords: yes, confirm, proceed, go, ok, sure, do it</p></div>
+    <div class="model-card"><div class="m-name">REJECTION</div><p style="font-size:12.5px;color:var(--text3);margin:0">Keywords: no, cancel, hold, stop, abort, halt, wait, negative</p></div>
+    <div class="model-card"><div class="m-name">QUESTION</div><p style="font-size:12.5px;color:var(--text3);margin:0">Contains: ?, status, how, what, when</p></div>
+    <div class="model-card"><div class="m-name">COMMAND</div><p style="font-size:12.5px;color:var(--text3);margin:0">Anything else — treated as a new instruction</p></div>
+  </div>
+
+  <h3><span class="dot" style="background:var(--accent)"></span>Authentication flow (real client)</h3>
+  <p>The real <code>TeamsClient</code> obtains a <strong>client credentials OAuth2 token</strong> from <code>https://login.microsoftonline.com/botframework.com/oauth2/v2.0/token</code> using the Azure Bot App ID + password. The token is cached and refreshed when it expires. Proactive messages are sent via the Bot Framework v3 Conversations endpoint: <code>{service_url}/v3/conversations/{conversation_id}/activities</code>.</p>
+
+  <h3><span class="dot" style="background:var(--crit)"></span>Exceptions</h3>
+  <table class="exc-table">
+    <thead><tr><th>Exception</th><th>Trigger</th><th>When raised</th></tr></thead>
+    <tbody>
+      <tr><td><code>TeamsAuthError</code></td><td><span class="http h401">401</span> <span class="http h403">403</span></td><td>Invalid Azure Bot App ID or password</td></tr>
+      <tr><td><code>TeamsRateLimitError</code></td><td><span class="http h429">429</span></td><td>Bot Framework rate limit; retry adapter handles</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════ 5. JIRA -->
+<section id="jira">
+  <h2><span class="num">5</span>Jira Adapter</h2>
+  <div class="adapter-header">
+    <div class="adapter-icon">🐛</div>
+    <div class="adapter-meta">
+      <div class="adapter-name">Jira Cloud Defect Writer</div>
+      <div class="adapter-file">alto/adapters/jira.py · alto/models/jira.py</div>
+      <span class="pill pill-blue">Atlassian Cloud REST API v3</span>
+      <span class="pill pill-warn">Auth: HTTP Basic (email + API token)</span>
+      <span class="pill pill-green">Mock: in-memory issue store</span>
+    </div>
+  </div>
+
+  <h3><span class="dot" style="background:var(--accent)"></span>BaseJiraClient interface</h3>
+  <table class="method-table">
+    <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method-name">create_issue(request)</span></td><td><code>CreatedIssue</code></td><td>Open a defect in the configured project; body uses Atlassian Document Format (ADF)</td></tr>
+      <tr><td><span class="method-name">attach_file(issue_key, filename, data, mime_type)</span></td><td><code>AttachmentResult</code></td><td>Attach a Datadog metric snapshot PNG to an issue</td></tr>
+      <tr><td><span class="method-name">add_comment(issue_key, body_adf)</span></td><td><code>CommentResult</code></td><td>Post a follow-up comment with anomaly details</td></tr>
+      <tr><td><span class="method-name">issue_keys()</span></td><td><code>list[str]</code></td><td><em>Mock-only.</em> List all created issue keys for test assertions</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="dot" style="background:var(--purple)"></span>Automatic severity → priority mapping</h3>
+  <table class="method-table" style="max-width:400px">
+    <thead><tr><th>Datadog Severity</th><th>Jira Priority</th></tr></thead>
+    <tbody>
+      <tr><td><code>CRITICAL</code></td><td><code>Critical</code></td></tr>
+      <tr><td><code>WARNING</code></td><td><code>High</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="dot" style="background:var(--warn)"></span>Auto-labels applied to every defect</h3>
+  <p>All issues created by ALTO receive two fixed labels: <code>alto</code> and <code>load-test</code>. The CloudTest run ID is also embedded as a label (<code>alto_run_id:mock-run-0001</code>) for JQL filtering across a test window.</p>
+
+  <h3><span class="dot" style="background:var(--crit)"></span>Exceptions</h3>
+  <table class="exc-table">
+    <thead><tr><th>Exception</th><th>Trigger</th><th>When raised</th></tr></thead>
+    <tbody>
+      <tr><td><code>JiraAuthError</code></td><td><span class="http h401">401</span> <span class="http h403">403</span></td><td>Invalid email or API token</td></tr>
+      <tr><td><code>JiraNotFoundError</code></td><td><span class="http h404">404</span></td><td>Project key or issue key does not exist</td></tr>
+      <tr><td><code>JiraValidationError</code></td><td>400</td><td>Field validation failure (missing required field, invalid value)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════ 6. CONFLUENCE -->
+<section id="confluence">
+  <h2><span class="num">6</span>Confluence Adapter</h2>
+  <div class="adapter-header">
+    <div class="adapter-icon">📄</div>
+    <div class="adapter-meta">
+      <div class="adapter-name">Confluence Cloud Report Publisher</div>
+      <div class="adapter-file">alto/adapters/confluence.py · alto/models/confluence.py</div>
+      <span class="pill pill-pink">Atlassian Cloud REST API v2</span>
+      <span class="pill pill-warn">Auth: HTTP Basic (email + API token)</span>
+      <span class="pill pill-green">Mock: in-memory page store</span>
+    </div>
+  </div>
+
+  <h3><span class="dot" style="background:var(--accent)"></span>BaseConfluenceClient interface</h3>
+  <table class="method-table">
+    <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method-name">create_page(request)</span></td><td><code>CreatedPage</code></td><td>Create a new page in the configured space under the parent page</td></tr>
+      <tr><td><span class="method-name">update_page(page_id, title, body_storage, version)</span></td><td><code>UpdatedPage</code></td><td>Update an existing page; version must be <em>current + 1</em> (Confluence optimistic locking)</td></tr>
+      <tr><td><span class="method-name">get_page(page_id)</span></td><td><code>dict</code></td><td>Read the full page (title, body, version) for updating</td></tr>
+      <tr><td><span class="method-name">page_ids()</span></td><td><code>list[str]</code></td><td><em>Mock-only.</em> List all created page IDs for test assertions</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="dot" style="background:var(--purple)"></span>Report page structure (<code>build_report_page_storage</code>)</h3>
+  <p>The <code>build_report_page_storage(report)</code> function in <code>models/confluence.py</code> generates Confluence Storage Format (XHTML) HTML with these sections:</p>
+  <ol style="margin-left:20px;color:var(--text2);font-size:13.5px;display:flex;flex-direction:column;gap:4px">
+    <li>Executive summary (SLO pass/fail, anomaly count, error rate)</li>
+    <li>Test parameters (composition, VUs, region, grid ID <em>or</em> GoReplay mode/speed/target)</li>
+    <li>Datadog metrics table (all threshold series with min/max/latest values)</li>
+    <li>Anomaly log (timestamp, metric, severity, value vs threshold)</li>
+    <li>Defect index (Jira issue keys linked back to Jira)</li>
+    <li>Next-run recommendations (Claude-generated from the anomaly summary)</li>
+  </ol>
+
+  <h3><span class="dot" style="background:var(--crit)"></span>Exceptions</h3>
+  <table class="exc-table">
+    <thead><tr><th>Exception</th><th>Trigger</th><th>When raised</th></tr></thead>
+    <tbody>
+      <tr><td><code>ConfluenceAuthError</code></td><td><span class="http h401">401</span> <span class="http h403">403</span></td><td>Invalid email or API token</td></tr>
+      <tr><td><code>ConfluenceNotFoundError</code></td><td><span class="http h404">404</span></td><td>Space key or page ID does not exist</td></tr>
+      <tr><td><code>ConfluenceConflictError</code></td><td>409</td><td>Duplicate title or stale version number on update</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════ 7. GOREPLAY -->
+<section id="goreplay">
+  <h2><span class="num">7</span>GoReplay Adapter</h2>
+  <div class="adapter-header">
+    <div class="adapter-icon">🔄</div>
+    <div class="adapter-meta">
+      <div class="adapter-name">GoReplay Traffic Generation Adapter</div>
+      <div class="adapter-file">alto/adapters/goreplay.py · alto/models/goreplay.py</div>
+      <span class="pill pill-gor">GoReplay HTTP management API</span>
+      <span class="pill pill-blue">Modes: CAPTURE · REPLAY · MIRROR</span>
+      <span class="pill pill-green">Mock: STARTING→RUNNING→COMPLETED state machine</span>
+    </div>
+  </div>
+
+  <h3><span class="dot" style="background:var(--gor)"></span>BaseGoReplayClient interface</h3>
+  <table class="method-table">
+    <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method-name">start_session(request)</span></td><td><code>str</code> session_id</td><td>Register a new GoReplay session; GoReplay must already be running with <code>--http-server</code></td></tr>
+      <tr><td><span class="method-name">get_session_status(session_id)</span></td><td><code>GoReplayStatus</code></td><td>Poll <code>/api/v1/status</code> for current session lifecycle state</td></tr>
+      <tr><td><span class="method-name">get_session(session_id)</span></td><td><code>GoReplaySession</code></td><td>Full live state including <code>GoReplayStats</code> (rps, errors, bytes)</td></tr>
+      <tr><td><span class="method-name">stop_session(session_id)</span></td><td><code>None</code></td><td>POST <code>/api/v1/stop</code> to request graceful shutdown</td></tr>
+      <tr><td><span class="method-name">wait_for_status(session_id, target, …)</span></td><td><code>GoReplayStatus</code></td><td><em>Concrete helper.</em> Polls every 5 s, times out after 5 min</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="dot" style="background:var(--gor)"></span>Session state machine</h3>
+  <div class="state-row">
+    <div class="state grey">STARTING</div><div class="state-arrow">→</div>
+    <div class="state gor">RUNNING</div><div class="state-arrow">→</div>
+    <div class="state ok">COMPLETED</div>
+    <div class="state-arrow" style="color:var(--text3)">|</div>
+    <div class="state grey">STOPPED</div>
+    <div class="state-arrow" style="color:var(--text3)">|</div>
+    <div class="state crit">FAILED</div>
+  </div>
+  <p style="font-size:13px;color:var(--text3);margin-top:4px">Mock: STARTING→RUNNING after 2 ticks of <code>get_session_status()</code>; RUNNING→COMPLETED after <code>duration_minutes</code> ticks.</p>
+
+  <h3><span class="dot" style="background:var(--warn)"></span>GoReplay modes</h3>
+  <div class="model-grid">
+    <div class="model-card">
+      <div class="m-name" style="color:var(--gor)">REPLAY</div>
+      <p style="font-size:12.5px;color:var(--text3);margin:0">Play a captured <code>.gor</code> file against a target host at configurable speed (e.g. 2×). Requires <code>input_file</code> and <code>target_host</code>.</p>
+    </div>
+    <div class="model-card">
+      <div class="m-name" style="color:var(--gor)">MIRROR</div>
+      <p style="font-size:12.5px;color:var(--text3);margin:0">Forward live production traffic to a shadow/staging host in real time. Requires <code>target_host</code>.</p>
+    </div>
+    <div class="model-card">
+      <div class="m-name" style="color:var(--gor)">CAPTURE</div>
+      <p style="font-size:12.5px;color:var(--text3);margin:0">Record live traffic on a port to a <code>.gor</code> file for later replay. Requires <code>output_file</code> and <code>source_port</code>.</p>
+    </div>
+  </div>
+
+  <h3><span class="dot" style="background:var(--ok)"></span>Mock behaviour</h3>
+  <p>The <code>GoReplayMockClient</code> generates live traffic statistics where <code>requests_per_sec = replay_speed × 150 × ramp_factor</code>. An error rate spike (3–6%) fires at the same 65–75% window as the CloudTest and Datadog mocks, enabling anomaly detection tests for GoReplay sessions.</p>
+
+  <h3><span class="dot" style="background:var(--crit)"></span>Exceptions</h3>
+  <table class="exc-table">
+    <thead><tr><th>Exception</th><th>Trigger</th><th>When raised</th></tr></thead>
+    <tbody>
+      <tr><td><code>GoReplayConnectionError</code></td><td>Network error</td><td>GoReplay HTTP management server unreachable</td></tr>
+      <tr><td><code>GoReplayTimeoutError</code></td><td>—</td><td>Session did not reach target status within timeout</td></tr>
+      <tr><td><code>GoReplayNotFoundError</code></td><td>—</td><td>Session ID not found in local registry</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════ 8. NLU -->
+<section id="nlu">
+  <h2><span class="num">8</span>NLU Layer</h2>
+  <p style="margin-bottom:16px">File: <code style="font-family:var(--fn-mono);font-size:12px">alto/nlu.py</code></p>
+
+  <h3><span class="dot" style="background:var(--accent)"></span>Routing: GoReplay vs CloudTest</h3>
+  <p>The orchestrator first calls <code>is_goreplay_instruction(text)</code> before attempting CloudTest NLU. If any GoReplay trigger word is present in the instruction, it is routed to <code>GoReplayNlu.parse()</code> instead of <code>BaseNlu.parse()</code>.</p>
+  <pre><span class="cm"># Trigger word sets</span>
+<span class="dec">_GOR_REPLAY_WORDS</span>  = {<span class="str">"replay"</span>, <span class="str">"re-play"</span>, <span class="str">"playback"</span>, <span class="str">"play back"</span>}
+<span class="dec">_GOR_MIRROR_WORDS</span>  = {<span class="str">"mirror"</span>, <span class="str">"shadow"</span>, <span class="str">"forward traffic"</span>, <span class="str">"duplicate traffic"</span>}
+<span class="dec">_GOR_CAPTURE_WORDS</span> = {<span class="str">"capture"</span>, <span class="str">"record"</span>, <span class="str">"sniff"</span>}
+<span class="dec">_GOR_TRIGGER_WORDS</span> = _GOR_REPLAY_WORDS | _GOR_MIRROR_WORDS | _GOR_CAPTURE_WORDS | {<span class="str">"goreplay"</span>, <span class="str">"gor"</span>}</pre>
+
+  <h3><span class="dot" style="background:var(--gor)"></span>GoReplayNlu — regex extraction</h3>
+  <table class="method-table">
+    <thead><tr><th>Pattern</th><th>Extracts</th><th>Example match</th></tr></thead>
+    <tbody>
+      <tr><td><code>_SPEED_RE</code></td><td><code>replay_speed: float</code></td><td><code>2x speed</code> → <code>2.0</code></td></tr>
+      <tr><td><code>_DURATION_RE</code></td><td><code>duration_minutes: int</code></td><td><code>for 30 minutes</code> → <code>30</code></td></tr>
+      <tr><td><code>_TARGET_RE</code></td><td><code>target_host: str</code></td><td><code>to http://staging.internal</code></td></tr>
+      <tr><td><code>_PORT_RE</code></td><td><code>source_port: int</code></td><td><code>on port 443</code> → <code>443</code></td></tr>
+      <tr><td><code>_FILE_RE</code></td><td><code>input_file: str</code></td><td><code>from file traffic.gor</code></td></tr>
+      <tr><td><code>_GOR_URL_HINTS</code></td><td><code>http_allow_url: str</code></td><td><code>checkout</code> → <code>/checkout</code></td></tr>
+    </tbody>
+  </table>
+  <p><strong>Confidence:</strong> starts at 1.0; −0.2 if no <code>target_host</code> found; −0.1 if no <code>duration</code> found.</p>
+
+  <h3><span class="dot" style="background:var(--accent)"></span>RegexNlu — CloudTest parameter extraction</h3>
+  <table class="method-table">
+    <thead><tr><th>Pattern</th><th>Extracts</th><th>Example match</th></tr></thead>
+    <tbody>
+      <tr><td><code>_VU_RE</code></td><td><code>target_vus: int</code></td><td><code>500 VUs</code> / <code>200 virtual users</code></td></tr>
+      <tr><td><code>_RAMP_RE</code></td><td><code>ramp_minutes: int</code></td><td><code>ramp 10 minutes</code> / <code>10 min ramp</code></td></tr>
+      <tr><td><code>_HOLD_RE</code></td><td><code>hold_minutes: int</code></td><td><code>hold 30 minutes</code> / <code>30 min hold</code></td></tr>
+      <tr><td><code>_REGION_RE</code></td><td><code>region: str</code></td><td><code>us-east</code> / <code>eu-west</code> / <code>ap-southeast</code></td></tr>
+      <tr><td><code>_COMPOSITION_ALIASES</code></td><td><code>composition_name: str</code></td><td><code>checkout</code> → <code>Checkout Flow</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="dot" style="background:var(--purple)"></span>ClaudeNlu — Anthropic tool use</h3>
+  <p><code>ClaudeNlu</code> is selected by <code>make_nlu()</code> when <code>ANTHROPIC_API_KEY</code> is set. It calls <code>claude-sonnet-4-6</code> with a <code>extract_run_parameters</code> tool definition. Falls back to <code>RegexNlu</code> on any network or API error. <code>confidence = 0.95</code> for all Claude-parsed results.</p>
+
+  <h3><span class="dot" style="background:var(--ok)"></span>NLU factory</h3>
+  <pre><span class="kw">def</span> <span class="cls">make_nlu</span>(api_key=<span class="kw">None</span>) -> BaseNlu:
+    <span class="cm"># Returns ClaudeNlu if anthropic installed + ANTHROPIC_API_KEY set</span>
+    <span class="cm"># Otherwise returns RegexNlu (zero external deps)</span></pre>
+</section>
+
+<!-- ═══════════════════════════════════════════ 9. ORCHESTRATOR -->
+<section id="orchestrator">
+  <h2><span class="num">9</span>Orchestrator</h2>
+  <p style="margin-bottom:16px">File: <code style="font-family:var(--fn-mono);font-size:12px">alto/orchestrator.py</code></p>
+
+  <h3><span class="dot" style="background:var(--accent)"></span>OrchestratorState machine</h3>
+  <div class="state-row">
+    <div class="state grey">IDLE</div><div class="state-arrow">→</div>
+    <div class="state blue">AWAITING_CONFIRMATION</div><div class="state-arrow">→</div>
+    <div class="state blue">RUNNING</div><div class="state-arrow">→</div>
+    <div class="state blue">COMPLETING</div><div class="state-arrow">→</div>
+    <div class="state ok">DONE</div>
+  </div>
+  <div class="state-row" style="margin-top:4px">
+    <div style="width:60px"></div><div class="state-arrow">↘</div>
+    <div class="state warn">CANCELLED</div>
+    <div style="padding:0 8px;color:var(--text3)">or</div>
+    <div class="state crit">ERROR</div>
+  </div>
+
+  <h3><span class="dot" style="background:var(--accent)"></span>OrchestratorConfig fields</h3>
+  <table class="method-table">
+    <thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>channel_id</code></td><td><code>str</code></td><td>—</td><td>Teams channel ID where ALTO listens and posts</td></tr>
+      <tr><td><code>project_key</code></td><td><code>str</code></td><td>—</td><td>Jira project key for auto-defects (e.g. "PERF")</td></tr>
+      <tr><td><code>space_key</code></td><td><code>str</code></td><td>—</td><td>Confluence space key for test reports</td></tr>
+      <tr><td><code>parent_page_id</code></td><td><code>str</code></td><td><code>""</code></td><td>Confluence parent page; empty = space root</td></tr>
+      <tr><td><code>poll_interval_seconds</code></td><td><code>float</code></td><td><code>5.0</code></td><td>Seconds between CloudTest + Datadog polls (0 in tests)</td></tr>
+      <tr><td><code>confirmation_timeout_polls</code></td><td><code>int</code></td><td><code>60</code></td><td>Ticks to wait for SRE YES before auto-cancel</td></tr>
+      <tr><td><code>max_poll_iterations</code></td><td><code>int</code></td><td><code>500</code></td><td>Hard cap on the main polling loop</td></tr>
+      <tr><td><code>grid_node_count</code></td><td><code>int</code></td><td><code>10</code></td><td>Nodes to provision per CloudTest run</td></tr>
+      <tr><td><code>grid_provider</code></td><td><code>str</code></td><td><code>"aws"</code></td><td>Cloud provider for grid nodes</td></tr>
+      <tr><td><code>grid_instance_type</code></td><td><code>str</code></td><td><code>"c5.2xlarge"</code></td><td>Instance type for grid nodes</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="dot" style="background:var(--ok)"></span>SessionResult fields</h3>
+  <table class="method-table">
+    <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>state</code></td><td><code>OrchestratorState</code></td><td>Final state machine state</td></tr>
+      <tr><td><code>run_id</code></td><td><code>str</code></td><td>CloudTest run ID (empty for GoReplay sessions)</td></tr>
+      <tr><td><code>grid_id</code></td><td><code>str</code></td><td>Provisioned grid ID (empty for GoReplay sessions)</td></tr>
+      <tr><td><code>goreplay_session_id</code></td><td><code>str</code></td><td>GoReplay session ID (empty for CloudTest runs)</td></tr>
+      <tr><td><code>anomaly_count</code></td><td><code>int</code></td><td>Total anomaly events detected</td></tr>
+      <tr><td><code>jira_issues</code></td><td><code>list[str]</code></td><td>Keys of all Jira defects filed (e.g. <code>["ALTO-1", "ALTO-2"]</code>)</td></tr>
+      <tr><td><code>confluence_page_url</code></td><td><code>str</code></td><td>URL of the published Confluence report</td></tr>
+      <tr><td><code>slo_passed</code></td><td><code>bool</code></td><td>True when no anomalies breached critical thresholds</td></tr>
+      <tr><td><code>error</code></td><td><code>Optional[str]</code></td><td>Error message if state == ERROR</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="dot" style="background:var(--warn)"></span>CloudTest execution flow (handle_instruction)</h3>
+  <pre><span class="cm">1. is_goreplay_instruction(text)?  → GoReplay path</span>
+<span class="cm">2. RegexNlu / ClaudeNlu parse       → NluResult</span>
+<span class="cm">3. find_composition(name)           → Composition</span>
+<span class="cm">4. Teams: post confirmation card</span>
+<span class="cm">5. get_next_message() == YES?       → continue / CANCELLED</span>
+<span class="cm">6. provision_grid(GridRequest)</span>
+<span class="cm">7. wait_for_grid(grid_id, READY)</span>
+<span class="cm">8. Teams: "Grid ready, starting run"</span>
+<span class="cm">9. start_run(RunRequest)            → run_id</span>
+<span class="cm">10. create_monitor(MonitorConfig)   → monitor_id</span>
+<span class="cm">── Polling loop ──────────────────────────────────</span>
+<span class="cm">11. get_run_status(run_id)</span>
+<span class="cm">12. query_metrics(thresholds, …)    → MetricSeries list</span>
+<span class="cm">13. check_thresholds(series_list)   → AnomalyEvent list</span>
+<span class="cm">    for each NEW anomaly:</span>
+<span class="cm">      → Teams: anomaly card</span>
+<span class="cm">      → create_issue(DefectRequest) → Jira key</span>
+<span class="cm">── Until terminal RunStatus ──────────────────────</span>
+<span class="cm">14. get_run_result(run_id)          → RunResult</span>
+<span class="cm">15. deprovision_grid(grid_id)</span>
+<span class="cm">16. wait_for_grid(grid_id, STOPPED)</span>
+<span class="cm">17. create_page(PageRequest)        → Confluence URL</span>
+<span class="cm">18. delete_monitor(monitor_id)</span>
+<span class="cm">19. Teams: run complete card</span>
+<span class="cm">20. return SessionResult</span></pre>
+
+  <div class="box warn"><span class="ico">🔐</span><span><strong>Safety rule enforced in code:</strong> Steps 6–20 are only reached if <code>get_next_message()</code> returns a message whose <code>is_confirmation()</code> is <code>True</code>. No composition is ever triggered automatically.</span></div>
+</section>
+
+<!-- ═══════════════════════════════════════════ 10. MODEL INDEX -->
+<section id="models">
+  <h2><span class="num">10</span>Domain Model Index</h2>
+
+  <h3><span class="dot" style="background:var(--warn)"></span>models/test_run.py — CloudTest domain</h3>
+  <div class="model-grid">
+    <div class="model-card">
+      <div class="m-name">GridStatus</div><span class="m-kind enum">Enum</span>
+      <ul><li><code>PROVISIONING</code></li><li><code>READY</code> <em>(is_ready)</em></li><li><code>STOPPING</code></li><li><code>STOPPED</code> <em>(terminal)</em></li><li><code>ERROR</code> <em>(terminal)</em></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">GridRequest</div><span class="m-kind dc">Dataclass</span>
+      <ul><li><code>region: str</code></li><li><code>node_count: int = 10</code></li><li><code>provider: str = "aws"</code></li><li><code>instance_type: str = "c5.2xlarge"</code></li><li><code>name: str = ""</code></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">GridInfo</div><span class="m-kind dc">Dataclass</span>
+      <ul><li><code>grid_id: str</code></li><li><code>name: str</code></li><li><code>status: GridStatus</code></li><li><code>region: str</code></li><li><code>node_count: int</code></li><li><code>provisioned_at: Optional[datetime]</code></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">RunStatus</div><span class="m-kind enum">Enum</span>
+      <ul><li><code>PENDING / STARTING / RUNNING</code></li><li><code>STOPPING</code></li><li><code>COMPLETED</code> <em>(terminal)</em></li><li><code>ABORTED / FAILED</code> <em>(terminal)</em></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">Composition</div><span class="m-kind dc">Dataclass</span>
+      <ul><li><code>id: str</code></li><li><code>name: str</code></li><li><code>description: str</code></li><li><code>regions: list[str]</code></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">RampProfile</div><span class="m-kind dc">Dataclass</span>
+      <ul><li><code>target_vus: int</code></li><li><code>ramp_duration_minutes: int = 10</code></li><li><code>hold_duration_minutes: int = 30</code></li><li><code>total_duration_minutes</code> <em>(property)</em></li><li><code>vus_per_minute()</code> <em>(method)</em></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">RunRequest</div><span class="m-kind dc">Dataclass</span>
+      <ul><li><code>composition_id: str</code></li><li><code>composition_name: str</code></li><li><code>ramp: RampProfile</code></li><li><code>region: str</code></li><li><code>grid_id: str = ""</code></li><li><code>stop_on_error_rate: Optional[float]</code></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">RunMetrics</div><span class="m-kind dc">Dataclass</span>
+      <ul><li><code>active_vus: int</code></li><li><code>throughput_rpm: float</code></li><li><code>p50_ms / p95_ms / p99_ms: float</code></li><li><code>error_rate: float</code></li><li><code>is_anomalous(p99_thresh, err_thresh)</code></li><li><code>summary()</code> → str</li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">RunResult</div><span class="m-kind dc">Dataclass</span>
+      <ul><li><code>run_id / composition_id / name</code></li><li><code>peak_vus: int</code></li><li><code>avg_p50_ms / p95_ms / p99_ms: float</code></li><li><code>overall_error_rate: float</code></li><li><code>duration_minutes</code> <em>(property)</em></li><li><code>passed_slo(p99_thresh, err_thresh)</code></li></ul>
+    </div>
+  </div>
+
+  <h3><span class="dot" style="background:var(--purple)"></span>models/datadog.py — Metrics domain</h3>
+  <div class="model-grid">
+    <div class="model-card">
+      <div class="m-name">Severity</div><span class="m-kind enum">Enum</span>
+      <ul><li><code>WARNING</code></li><li><code>CRITICAL</code></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">MetricThreshold</div><span class="m-kind dc">Dataclass</span>
+      <ul><li><code>name: str</code></li><li><code>dd_query: str</code></li><li><code>warning: float</code></li><li><code>critical: float</code></li><li><code>unit: str</code></li><li><code>severity_for(value)</code></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">MonitorConfig</div><span class="m-kind dc">Dataclass</span>
+      <ul><li><code>thresholds: list[MetricThreshold]</code></li><li><code>service_tag: str = "*"</code></li><li><code>run_id: str</code></li><li><code>alto_tags</code> <em>(property)</em></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">MetricPoint</div><span class="m-kind dc">Dataclass</span>
+      <ul><li><code>timestamp: datetime</code></li><li><code>value: float</code></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">MetricSeries</div><span class="m-kind dc">Dataclass</span>
+      <ul><li><code>name: str</code></li><li><code>dd_query: str</code></li><li><code>points: list[MetricPoint]</code></li><li><code>latest_value()</code></li><li><code>peak_value()</code></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">AnomalyEvent</div><span class="m-kind dc">Dataclass</span>
+      <ul><li><code>metric_name: str</code></li><li><code>value: float</code></li><li><code>threshold: float</code></li><li><code>severity: Severity</code></li><li><code>detected_at: datetime</code></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">LoadTestReport</div><span class="m-kind dc">Dataclass</span>
+      <ul><li><code>run_id: str</code></li><li><code>anomalies: list[AnomalyEvent]</code></li><li><code>series_list: list[MetricSeries]</code></li><li><code>jira_issues: list[str]</code></li><li><code>slo_passed: bool</code></li></ul>
+    </div>
+  </div>
+
+  <h3><span class="dot" style="background:var(--gor)"></span>models/goreplay.py — GoReplay domain</h3>
+  <div class="model-grid">
+    <div class="model-card">
+      <div class="m-name">GoReplayMode</div><span class="m-kind enum">Enum</span>
+      <ul><li><code>CAPTURE</code></li><li><code>REPLAY</code></li><li><code>MIRROR</code></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">GoReplayStatus</div><span class="m-kind enum">Enum</span>
+      <ul><li><code>STARTING</code></li><li><code>RUNNING</code> <em>(is_active)</em></li><li><code>COMPLETED</code> <em>(terminal)</em></li><li><code>STOPPED</code> <em>(terminal)</em></li><li><code>FAILED</code> <em>(terminal)</em></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">GoReplayRequest</div><span class="m-kind dc">Dataclass</span>
+      <ul><li><code>mode: GoReplayMode</code></li><li><code>target_host: str = ""</code></li><li><code>input_file / output_file: str</code></li><li><code>source_port: int = 80</code></li><li><code>replay_speed: float = 1.0</code></li><li><code>duration_minutes: int = 30</code></li><li><code>http_allow_url / method: str</code></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">GoReplayStats</div><span class="m-kind dc">Dataclass</span>
+      <ul><li><code>packets_sent / received: int</code></li><li><code>errors: int</code></li><li><code>bytes_sent: int</code></li><li><code>requests_per_sec: float</code></li><li><code>error_rate: float</code></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">GoReplaySession</div><span class="m-kind dc">Dataclass</span>
+      <ul><li><code>session_id: str</code></li><li><code>mode: GoReplayMode</code></li><li><code>status: GoReplayStatus</code></li><li><code>target_host / replay_speed</code></li><li><code>stats: GoReplayStats</code></li><li><code>elapsed_minutes</code> <em>(property)</em></li></ul>
+    </div>
+  </div>
+
+  <h3><span class="dot" style="background:var(--pink)"></span>models/jira.py · models/teams.py · models/confluence.py</h3>
+  <div class="model-grid">
+    <div class="model-card">
+      <div class="m-name">IncomingMessage</div><span class="m-kind dc" style="background:var(--green-soft);color:var(--green);border-color:var(--green-border)">Teams model</span>
+      <ul><li><code>text: str</code></li><li><code>kind: MessageKind</code></li><li><code>is_confirmation() / is_rejection()</code></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">DefectRequest</div><span class="m-kind dc" style="background:var(--pink-soft);color:var(--pink);border-color:var(--pink-border)">Jira model</span>
+      <ul><li><code>summary: str</code></li><li><code>description_adf: dict</code> (ADF)</li><li><code>priority: Priority</code></li><li><code>run_id: str</code></li></ul>
+    </div>
+    <div class="model-card">
+      <div class="m-name">PageRequest</div><span class="m-kind dc" style="background:var(--gor-soft);color:var(--gor);border-color:var(--gor-border)">Confluence model</span>
+      <ul><li><code>title: str</code></li><li><code>space_key: str</code></li><li><code>body_storage: str</code> (XHTML)</li><li><code>parent_id: str</code></li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ 11. DEPENDENCY MAP -->
+<section id="deps">
+  <h2><span class="num">11</span>Dependency Map</h2>
+  <p>Arrows show imports. The orchestrator only imports <strong>abstract base classes</strong> — never concrete implementations.</p>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px 20px;margin:16px 0;overflow-x:auto">
+    <svg viewBox="0 0 820 380" width="100%" font-family="Inter, system-ui, sans-serif" font-size="11.5">
+      <defs>
+        <marker id="da" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5 Z" fill="#6b7280"/></marker>
+        <marker id="da2" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5 Z" fill="#3b82f6"/></marker>
+      </defs>
+      <!-- Models row -->
+      <rect x="20" y="290" width="110" height="36" rx="6" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+      <text x="75" y="313" text-anchor="middle" font-weight="600" fill="#9a3412">models/test_run</text>
+
+      <rect x="145" y="290" width="110" height="36" rx="6" fill="#fdf4ff" stroke="#e9d5ff" stroke-width="1.5"/>
+      <text x="200" y="313" text-anchor="middle" font-weight="600" fill="#6b21a8">models/datadog</text>
+
+      <rect x="270" y="290" width="110" height="36" rx="6" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+      <text x="325" y="313" text-anchor="middle" font-weight="600" fill="#166534">models/teams</text>
+
+      <rect x="395" y="290" width="100" height="36" rx="6" fill="#fdf2f8" stroke="#fbcfe8" stroke-width="1.5"/>
+      <text x="445" y="313" text-anchor="middle" font-weight="600" fill="#db2777">models/jira</text>
+
+      <rect x="508" y="290" width="120" height="36" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+      <text x="568" y="313" text-anchor="middle" font-weight="600" fill="#1e40af">models/confluence</text>
+
+      <rect x="643" y="290" width="120" height="36" rx="6" fill="#ecfeff" stroke="#a5f3fc" stroke-width="1.5"/>
+      <text x="703" y="313" text-anchor="middle" font-weight="600" fill="#0e7490">models/goreplay</text>
+
+      <!-- Adapters row -->
+      <rect x="20" y="175" width="110" height="44" rx="6" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+      <text x="75" y="198" text-anchor="middle" font-weight="600" fill="#9a3412">adapters/</text>
+      <text x="75" y="212" text-anchor="middle" fill="#ea580c" font-size="11">cloudtest.py</text>
+
+      <rect x="145" y="175" width="110" height="44" rx="6" fill="#fdf4ff" stroke="#e9d5ff" stroke-width="1.5"/>
+      <text x="200" y="198" text-anchor="middle" font-weight="600" fill="#6b21a8">adapters/</text>
+      <text x="200" y="212" text-anchor="middle" fill="#9333ea" font-size="11">datadog.py</text>
+
+      <rect x="270" y="175" width="110" height="44" rx="6" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+      <text x="325" y="198" text-anchor="middle" font-weight="600" fill="#166534">adapters/</text>
+      <text x="325" y="212" text-anchor="middle" fill="#16a34a" font-size="11">teams.py</text>
+
+      <rect x="395" y="175" width="100" height="44" rx="6" fill="#fdf2f8" stroke="#fbcfe8" stroke-width="1.5"/>
+      <text x="445" y="198" text-anchor="middle" font-weight="600" fill="#db2777">adapters/</text>
+      <text x="445" y="212" text-anchor="middle" fill="#db2777" font-size="11">jira.py</text>
+
+      <rect x="508" y="175" width="120" height="44" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+      <text x="568" y="198" text-anchor="middle" font-weight="600" fill="#1e40af">adapters/</text>
+      <text x="568" y="212" text-anchor="middle" fill="#3b82f6" font-size="11">confluence.py</text>
+
+      <rect x="643" y="175" width="120" height="44" rx="6" fill="#ecfeff" stroke="#a5f3fc" stroke-width="1.5"/>
+      <text x="703" y="198" text-anchor="middle" font-weight="600" fill="#0e7490">adapters/</text>
+      <text x="703" y="212" text-anchor="middle" fill="#0891b2" font-size="11">goreplay.py</text>
+
+      <!-- nlu.py -->
+      <rect x="145" y="90" width="110" height="44" rx="6" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.5"/>
+      <text x="200" y="113" text-anchor="middle" font-weight="700" fill="#7c3aed">nlu.py</text>
+      <text x="200" y="127" text-anchor="middle" fill="#7c3aed" font-size="11">RegexNlu · ClaudeNlu</text>
+
+      <!-- orchestrator.py -->
+      <rect x="290" y="20" width="240" height="44" rx="8" fill="#1e3a8a" stroke="#3b82f6" stroke-width="2"/>
+      <text x="410" y="43" text-anchor="middle" font-weight="700" fill="#fff" font-size="13">orchestrator.py</text>
+      <text x="410" y="57" text-anchor="middle" fill="#93c5fd" font-size="11">ALTOOrchestrator · OrchestratorConfig</text>
+
+      <!-- Adapters → Models (vertical) -->
+      <line x1="75" y1="219" x2="75" y2="288" stroke="#6b7280" stroke-width="1" marker-end="url(#da)"/>
+      <line x1="200" y1="219" x2="200" y2="288" stroke="#6b7280" stroke-width="1" marker-end="url(#da)"/>
+      <line x1="325" y1="219" x2="325" y2="288" stroke="#6b7280" stroke-width="1" marker-end="url(#da)"/>
+      <line x1="445" y1="219" x2="445" y2="288" stroke="#6b7280" stroke-width="1" marker-end="url(#da)"/>
+      <line x1="568" y1="219" x2="568" y2="288" stroke="#6b7280" stroke-width="1" marker-end="url(#da)"/>
+      <line x1="703" y1="219" x2="703" y2="288" stroke="#6b7280" stroke-width="1" marker-end="url(#da)"/>
+
+      <!-- datadog adapter also imports test_run model (via datadog models no, but orchestrator does) -->
+      <line x1="200" y1="219" x2="145" y2="288" stroke="#6b7280" stroke-width="1" stroke-dasharray="4,2"/>
+
+      <!-- nlu.py → models/goreplay (for GoReplayRequest) -->
+      <line x1="250" y1="112" x2="643" y2="306" stroke="#6b7280" stroke-width="1" marker-end="url(#da)"/>
+      <text x="460" y="225" fill="#9ca3af" font-size="10" text-anchor="middle">GoReplayRequest</text>
+
+      <!-- orchestrator → adapters (abstract only) -->
+      <line x1="380" y1="64" x2="150" y2="173" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#da2)"/>
+      <line x1="395" y1="55" x2="225" y2="173" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#da2)"/>
+      <line x1="410" y1="64" x2="345" y2="173" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#da2)"/>
+      <line x1="430" y1="64" x2="445" y2="173" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#da2)"/>
+      <line x1="450" y1="64" x2="545" y2="173" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#da2)"/>
+      <line x1="460" y1="64" x2="680" y2="173" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#da2)"/>
+
+      <!-- orchestrator → nlu -->
+      <line x1="360" y1="42" x2="230" y2="88" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#da2)"/>
+
+      <!-- orchestrator → models directly (thresholds etc) -->
+      <line x1="410" y1="64" x2="210" y2="288" stroke="#3b82f6" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#da2)"/>
+
+      <!-- Legend -->
+      <line x1="20" y1="358" x2="50" y2="358" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="56" y="362" fill="#374151" font-size="11">orchestrator imports (ABC only)</text>
+      <line x1="200" y1="358" x2="230" y2="358" stroke="#6b7280" stroke-width="1"/>
+      <text x="236" y="362" fill="#374151" font-size="11">adapter imports model</text>
+      <line x1="380" y1="358" x2="410" y2="358" stroke="#6b7280" stroke-width="1" stroke-dasharray="4,2"/>
+      <text x="416" y="362" fill="#374151" font-size="11">cross-module model import</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ 12. TESTING -->
+<section id="testing">
+  <h2><span class="num">12</span>Testing Strategy</h2>
+  <div class="box ok"><span class="ico">✅</span><span>All tests are offline — no network, no credentials, no external services. All mock clients are deterministic (seeded with <code>seed=42</code>). The <code>poll_interval_seconds=0</code> and <code>max_poll_iterations=20</code> configs make polling loops complete instantly in CI.</span></div>
+
+  <table class="method-table">
+    <thead><tr><th>Test file</th><th>Coverage</th><th>Test count</th></tr></thead>
+    <tbody>
+      <tr><td><code>tests/test_cloudtest.py</code></td><td>BaseCloudTestClient contract, mock lifecycle, grid state machine</td><td>~30</td></tr>
+      <tr><td><code>tests/test_datadog.py</code></td><td>Threshold logic, mock spike pattern, anomaly detection</td><td>~25</td></tr>
+      <tr><td><code>tests/test_teams.py</code></td><td>Message classification, card builders, mock queue</td><td>~15</td></tr>
+      <tr><td><code>tests/test_jira.py</code></td><td>Issue creation, severity mapping, attachment, mock store</td><td>~15</td></tr>
+      <tr><td><code>tests/test_confluence.py</code></td><td>Page creation, storage format builder, mock store</td><td>~10</td></tr>
+      <tr><td><code>tests/test_nlu.py</code></td><td>RegexNlu patterns, all composition aliases, region parsing</td><td>~20</td></tr>
+      <tr><td><code>tests/test_goreplay.py</code></td><td>GoReplayNlu (15), mock lifecycle (9), orchestrator GoReplay path (13)</td><td>40</td></tr>
+      <tr><td><code>tests/test_orchestrator.py</code></td><td>Happy path, anomaly path, grid lifecycle (provision + stop), confirmation/cancellation</td><td>~60</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="dot" style="background:var(--accent)"></span>Running the test suite</h3>
+  <pre><span class="cm"># From C:\Users\maher\PycharmProjects\PythonProjectSRE\</span>
+python -m pytest alto/tests/ -v
+
+<span class="cm"># Run GoReplay tests only</span>
+python -m pytest alto/tests/test_goreplay.py -v
+
+<span class="cm"># Run with coverage</span>
+python -m pytest alto/tests/ --cov=alto --cov-report=term-missing</pre>
+
+  <div class="box info"><span class="ico">📋</span><span><code>pytest.ini</code> sets <code>testpaths = alto/tests</code> to prevent pytest from scanning the Robot Framework <code>Tests/</code> directory, which contains <code>.robot</code> files that are not Python tests.</span></div>
+</section>
+
+</div>
+</body>
+</html>
